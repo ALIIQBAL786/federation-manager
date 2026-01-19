@@ -1,0 +1,91 @@
+# Git files
+.git
+.gitignore
+.gitlab-ci.yml
+
+# Documentation
+README.md
+CONTRIBUTING.md
+LICENSE
+
+# Docker files
+Dockerfile
+docker-compose.yaml
+.dockerignore
+
+# Python cache and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+.venv/
+src/__pycache__/
+src/models/__pycache__/
+src/controllers/__pycache__/
+src/clients/__pycache__/
+src/test/__pycache__/
+src/adapters/__pycache__/
+src/api/__pycache__/
+src/adapters/tf_adapter/__pycache__/
+src/adapters/fm_adapter/__pycache__/
+
+# Testing and coverage
+.coverage
+.pytest_cache/
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+*.cover
+.hypothesis/
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Node modules (if any)
+node_modules/
+npm-debug.log*
+
+# Configuration files that shouldn't be in the image
+src/conf/config.cfg
+*.env
+.env.local
+.env.development
+.env.test
+.env.production
+
+# Log files and directories
+*.tgz
+src/.log/
+
+# Build artifacts
+dist/
+build/

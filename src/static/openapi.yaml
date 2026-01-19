@@ -1,0 +1,4613 @@
+components:
+  responses:
+    '400':
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+      description: Bad request
+    '401':
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+      description: Unauthorized
+    '404':
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+      description: Not Found
+    '409':
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+      description: Conflict
+    '412':
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+      description: Precondition Failed
+    '422':
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+      description: Unprocessable Entity
+    '500':
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+      description: Internal Server Error
+    '501':
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+      description: Not Implemented
+    '503':
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+      description: Service Unavailable
+    '520':
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+      description: Web Server Returned an Unknown Error
+    default:
+      description: Generic Error
+  schemas:
+    AppComponentSpecs:
+      description: An application may consist of more than one component. Each component
+        is associated with a descriptor and may exposes its services externally or
+        internally.  App providers are required to provide details about all these
+        components, their associated descriptors and their DNS names.
+      items:
+        $ref: '#/components/schemas/AppComponentSpecs_inner'
+      minItems: 1
+      type: array
+    AppComponentSpecs_inner:
+      example:
+        artefactId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        componentName: componentName
+        serviceNameEW: serviceNameEW
+        serviceNameNB: serviceNameNB
+      properties:
+        artefactId:
+          $ref: '#/components/schemas/ArtefactId'
+        componentName:
+          description: Must be a valid RFC 1035 label name.  Component name must be
+            unique with an application
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_]{6,62}[A-Za-z0-9]$
+          type: string
+        serviceNameEW:
+          description: Must be a valid RFC 1035 label name. This defines the DNS name
+            via which the component can be accessed via peer components. Access via
+            serviceNameEW is open on all ports.   Platform shall not expose serviceNameEW
+            externally outside edge.
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_]{6,62}[A-Za-z0-9]$
+          type: string
+        serviceNameNB:
+          description: Must be a valid RFC 1035 label name. This defines the DNS name
+            via which the component can be accessed over NBI. Access via serviceNameNB
+            is restricted on specific ports. Platform shall expose component access
+            externally via this DNS name
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_]{6,62}[A-Za-z0-9]$
+          type: string
+      required:
+      - artefactId
+      type: object
+    AppIdentifier:
+      description: Identifier used to refer to an application.
+      pattern: ^[A-Za-z][A-Za-z0-9_]{7,63}$
+      type: string
+    AppMetaData:
+      description: Application metadata details
+      example:
+        accessToken: accessToken
+        appDescription: appDescription
+        appName: appName
+        category: IOT
+        mobilitySupport: false
+        version: version
+      properties:
+        accessToken:
+          description: An application Access key, to be used with UNI interface to
+            authorize UCs Access to a given application
+          pattern: ^[A-Za-z][A-Za-z0-9_]{31,63}$
+          type: string
+        appDescription:
+          description: Brief application description provided by application provider
+          maxLength: 256
+          minLength: 16
+          type: string
+        appName:
+          description: Name of the application. Application provider define a human
+            readable name for the application
+          pattern: ^[A-Za-z][A-Za-z0-9_]{7,31}$
+          type: string
+        category:
+          description: Possible categorization of the application
+          enum:
+          - IOT
+          - HEALTH_CARE
+          - GAMING
+          - VIRTUAL_REALITY
+          - SOCIALIZING
+          - SURVEILLANCE
+          - ENTERTAINMENT
+          - CONNECTIVITY
+          - PRODUCTIVITY
+          - SECURITY
+          - INDUSTRIAL
+          - EDUCATION
+          - OTHERS
+          type: string
+        mobilitySupport:
+          default: false
+          description: "Indicates if an application is sensitive to user mobility\
+            \ and can be relocated. Default is \u201CFALSE\u201D"
+          type: boolean
+        version:
+          description: Version info of the application
+          type: string
+      required:
+      - accessToken
+      - appName
+      - version
+      type: object
+    AppProviderId:
+      description: UserId of the app provider.  Identifier is relevant only in context
+        of this federation.
+      pattern: ^[A-Za-z][A-Za-z0-9_]{7,63}$
+      type: string
+    AppQoSProfile:
+      description: Parameters corresponding to the performance constraints, tenancy
+        details etc.
+      example:
+        appProvisioning: true
+        bandwidthRequired: 1
+        latencyConstraints: NONE
+        multiUserClients: APP_TYPE_SINGLE_USER
+        noOfUsersPerAppInst: 6
+      properties:
+        appProvisioning:
+          default: true
+          description: Define if application can be instantiated or not
+          type: boolean
+        bandwidthRequired:
+          description: Data transfer bandwidth requirement (minimum limit) for the
+            application. It should in Mbits/sec
+          format: int32
+          minimum: 1
+          type: integer
+        latencyConstraints:
+          description: Latency requirements for the application. Allowed values (non-standardized)
+            are none, low and ultra-low. Ultra-Low may corresponds to range 15 - 30
+            msec, Low correspond to range 30 - 50 msec. None means 51 and above
+          enum:
+          - NONE
+          - LOW
+          - ULTRALOW
+          type: string
+        multiUserClients:
+          default: APP_TYPE_SINGLE_USER
+          description: Single user type application are designed to serve just one
+            client. Multi user type application is designed to serve multiple clients
+          enum:
+          - APP_TYPE_SINGLE_USER
+          - APP_TYPE_MULTI_USER
+          type: string
+        noOfUsersPerAppInst:
+          default: 1
+          description: Maximum no of clients that can connect to an instance of this
+            application. This parameter is relevant only for application of type multi
+            user
+          type: integer
+      required:
+      - latencyConstraints
+      type: object
+    ArtefactId:
+      description: A globally unique identifier associated with the artefact. Originating
+        OP generates this identifier when artefact is submitted over NBI.
+      format: uuid
+      type: string
+    CPUArchType:
+      description: CPU Instruction Set Architecture (ISA) E.g., Intel, Arm etc.
+      enum:
+      - ISA_X86
+      - ISA_X86_64
+      - ISA_ARM_64
+      type: string
+    CallbackCredentials:
+      description: Authentication credentials for callbacks. Callbacks use the same
+        security scheme, flows, and scopes as the forward path.
+      properties:
+        clientId:
+          description: Client id for oauth2 client credentials flow.
+          type: string
+        clientSecret:
+          description: Client secret for oauth2 client credentials flow.
+          type: string
+        tokenUrl:
+          $ref: '#/components/schemas/Uri'
+      required:
+      - clientId
+      - clientSecret
+      - tokenUrl
+      type: object
+    CommandLineParams:
+      description: List of commands and arguments that shall be invoked when the component
+        instance is created. This is valid only for container based deployment.
+      properties:
+        command:
+          description: List of commands that application should invoke when an instance
+            is created.
+          items:
+            type: string
+          type: array
+        commandArgs:
+          description: List of arguments required by the command.
+          items:
+            type: string
+          type: array
+      required:
+      - command
+      type: object
+    CompEnvParams:
+      description: Environment variables are key value pairs that should be injected
+        when component in instantiated
+      properties:
+        envValueType:
+          enum:
+          - USER_DEFINED
+          - PLATFORM_DEFINED_DYNAMIC_PORT
+          - PLATFORM_DEFINED_DNS
+          - PLATFORM_DEFINED_IP
+          type: string
+        envVarName:
+          description: Name of environment variable
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_]{6,30}[A-Za-z0-9]$
+          type: string
+        envVarSrc:
+          description: Full path of parameter from componentSpec that should be used
+            to generate the environment value. Eg. networkResourceProfile[1]. interfaceId.
+          type: string
+        envVarValue:
+          description: Value to be assigned to environment variable
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_]{6,62}[A-Za-z0-9]$
+          type: string
+      required:
+      - envValueType
+      - envVarName
+      type: object
+    ComponentSpec:
+      description: Details about compute, networking and storage requirements for
+        each component of the application. App provider should define all information
+        needed to instantiate the component. If artefact is being defined at component
+        level this section should have information just about the component. In case
+        the artefact is being defined at application level the section should provide
+        details about all the components.
+      properties:
+        commandLineParams:
+          $ref: '#/components/schemas/CommandLineParams'
+        compEnvParams:
+          items:
+            $ref: '#/components/schemas/CompEnvParams'
+          type: array
+        componentName:
+          description: Must be a valid RFC 1035 label name.  Component name must be
+            unique with an application
+          type: string
+        computeResourceProfile:
+          $ref: '#/components/schemas/ComputeResourceInfo'
+        deploymentConfig:
+          $ref: '#/components/schemas/DeploymentConfig'
+        exposedInterfaces:
+          description: Each application component exposes some ports either for external
+            users or for inter component communication. Application provider is required
+            to specify which ports are to be exposed and the type of traffic that
+            will flow through these ports.
+          items:
+            $ref: '#/components/schemas/InterfaceDetails'
+          minItems: 1
+          type: array
+        images:
+          description: List of all images associated with the component. Images are
+            specified using the file identifiers. Partner OP provides these images
+            using file upload api.
+          items:
+            $ref: '#/components/schemas/FileId'
+          minItems: 1
+          type: array
+        numOfInstances:
+          description: Number of component instances to be launched.
+          format: int32
+          type: integer
+        persistentVolumes:
+          description: The ephemeral volume a container process may need to temporary
+            store internal data
+          items:
+            $ref: '#/components/schemas/PersistentVolumeDetails'
+          minItems: 1
+          type: array
+        restartPolicy:
+          description: How the platform shall handle component failure
+          enum:
+          - RESTART_POLICY_ALWAYS
+          - RESTART_POLICY_NEVER
+          type: string
+      required:
+      - componentName
+      - computeResourceProfile
+      - images
+      - numOfInstances
+      - restartPolicy
+      type: object
+    ComputeResourceInfo:
+      example:
+        cpuArchType: ISA_X86_64
+        cpuExclusivity: true
+        diskStorage: 6
+        fpga: 2
+        gpu:
+        - gpuMemory: 1
+          gpuModeName: gpuModeName
+          gpuVendorType: Nvidia
+          numGPU: 5
+        - gpuMemory: 1
+          gpuModeName: gpuModeName
+          gpuVendorType: Nvidia
+          numGPU: 5
+        hugepages:
+        - number: 7
+          pageSize: 2MB
+        - number: 7
+          pageSize: 2MB
+        memory: 0
+        numCPU: '{"whole":{"value":2},"decimal":{"value":0.5},"millivcpu":{"value":"500m"}}'
+        vpu: 5
+      properties:
+        cpuArchType:
+          description: CPU Instruction Set Architecture (ISA) E.g., Intel, Arm etc.
+          enum:
+          - ISA_X86_64
+          - ISA_ARM_64
+          type: string
+        cpuExclusivity:
+          description: Support for exclusive CPUs
+          type: boolean
+        diskStorage:
+          description: Amount of disk storage in Gbytes for a given ISA type
+          format: int32
+          type: integer
+        fpga:
+          description: Number of FPGAs available for a given ISA type
+          type: integer
+        gpu:
+          items:
+            $ref: '#/components/schemas/GpuInfo'
+          type: array
+        hugepages:
+          items:
+            $ref: '#/components/schemas/HugePage'
+          type: array
+        memory:
+          description: Amount of RAM in Mbytes
+          format: int64
+          type: integer
+        numCPU:
+          $ref: '#/components/schemas/Vcpu'
+        vpu:
+          description: Number of Intel VPUs available for a given ISA type
+          type: integer
+      required:
+      - cpuArchType
+      - memory
+      - numCPU
+      type: object
+    CountryCode:
+      description: ISO 3166-1 Alpha-2 code for the country of Partner operator
+      pattern: ^[A-Z]{2}$
+      type: string
+    DeploymentConfig:
+      description: Configuration used when deploying a component. May override other
+        ComponentSpec parameters related to deployment like restart policy, command
+        line parameters, environment variables, etc.
+      properties:
+        configType:
+          description: Config type.
+          enum:
+          - DOCKER_COMPOSE
+          - KUBERNETES_MANIFEST
+          - CLOUD_INIT
+          - HELM_VALUES
+          type: string
+        contents:
+          description: Contents of the configuration.
+          type: string
+      required:
+      - configType
+      - contents
+      type: object
+    FederationAPINames:
+      enum:
+      - FEDERATION
+      - AVAILZONE
+      - ARTEFACT
+      - FILE
+      - SVSAPEFED
+      - RESMONITOR
+      - EVENTMGMT
+      - FAULTMGMT
+      type: string
+    FederationAPIResources:
+      example:
+        apiOperations:
+        - href: href
+          httpMethods:
+          - POST
+          - POST
+        - href: href
+          httpMethods:
+          - POST
+          - POST
+        name: FEDERATION
+      properties:
+        apiOperations:
+          description: List of HTTP Methods supported for the given API category
+          items:
+            $ref: '#/components/schemas/HttpResources'
+          type: array
+        name:
+          $ref: '#/components/schemas/FederationAPINames'
+      required:
+      - apiOperations
+      - name
+      type: object
+    FederationContextId:
+      description: This identifier shall be provided by the partner OP on successful
+        verification and validation of the federation create request and is used by
+        partner op to identify this newly created federation context. Originating
+        OP shall provide this identifier in any subsequent request towards the partner
+        op.
+      pattern: ^[A-Za-z0-9][A-Za-z0-9-]*$
+      readOnly: true
+      type: string
+    FederationHealthInfo:
+      example:
+        federationStatus:
+          alarmState: RAISED
+        numOfAcceptedZones: numOfAcceptedZones
+        numOfActiveAlarms: numOfActiveAlarms
+        numOfApplications: numOfApplications
+      properties:
+        federationStatus:
+          $ref: '#/components/schemas/State'
+        numOfAcceptedZones:
+          type: string
+        numOfActiveAlarms:
+          type: string
+        numOfApplications:
+          type: string
+      required:
+      - federationStatus
+      - numOfAcceptedZones
+      type: object
+    FederationIdentifier:
+      description: Globally unique identifier allocated to an operator platform. This
+        is valid and used only in context of MEC federation interface.
+      pattern: ^[A-Za-z0-9][A-Za-z0-9-]*$
+      type: string
+    FederationRequestData:
+      properties:
+        initialDate:
+          description: Time zone info of the federation initiated by the originating
+            OP
+          format: date-time
+          type: string
+        origOPCountryCode:
+          $ref: '#/components/schemas/CountryCode'
+        origOPFederationId:
+          $ref: '#/components/schemas/FederationIdentifier'
+        origOPFixedNetworkCodes:
+          $ref: '#/components/schemas/FixedNetworkIds'
+        origOPMobileNetworkCodes:
+          $ref: '#/components/schemas/MobileNetworkIds'
+        partnerCallbackCredentials:
+          $ref: '#/components/schemas/CallbackCredentials'
+        partnerStatusLink:
+          $ref: '#/components/schemas/Uri'
+      required:
+      - initialDate
+      - origOPFederationId
+      - partnerStatusLink
+      type: object
+    FederationResponseData:
+      example:
+        edgeDiscoveryServiceEndPoint:
+          fqdn: fqdn
+          ipv4Addresses:
+          - 198.51.100.1
+          - 198.51.100.1
+          ipv6Addresses:
+          - 2001:db8:85a3::8a2e:370:7334
+          - 2001:db8:85a3::8a2e:370:7334
+          port: 0
+        federationContextId: federationContextId
+        lcmServiceEndPoint: null
+        offeredAvailabilityZones:
+        - geographyDetails: geographyDetails
+          geolocation: geolocation
+          zoneId: zoneId
+        - geographyDetails: geographyDetails
+          geolocation: geolocation
+          zoneId: zoneId
+        partnerOPCountryCode: partnerOPCountryCode
+        partnerOPFederationId: partnerOPFederationId
+        partnerOPFixedNetworkCodes:
+        - partnerOPFixedNetworkCodes
+        - partnerOPFixedNetworkCodes
+        partnerOPMobileNetworkCodes:
+          mcc: mcc
+          mncs:
+          - mncs
+          - mncs
+        platformCaps:
+        - homeRouting
+        - homeRouting
+      properties:
+        edgeDiscoveryServiceEndPoint:
+          $ref: '#/components/schemas/ServiceEndpoint'
+        federationContextId:
+          $ref: '#/components/schemas/FederationContextId'
+        lcmServiceEndPoint:
+          $ref: '#/components/schemas/ServiceEndpoint'
+        offeredAvailabilityZones:
+          description: List of zones, which the operator platform wishes to make available
+            to developers/ISVs of requesting operator platform.
+          items:
+            $ref: '#/components/schemas/ZoneDetails'
+          minItems: 1
+          type: array
+        partnerOPCountryCode:
+          $ref: '#/components/schemas/CountryCode'
+        partnerOPFederationId:
+          $ref: '#/components/schemas/FederationIdentifier'
+        partnerOPFixedNetworkCodes:
+          $ref: '#/components/schemas/FixedNetworkIds'
+        partnerOPMobileNetworkCodes:
+          $ref: '#/components/schemas/MobileNetworkIds'
+        platformCaps:
+          items:
+            description: Home routing - Operator platform is capable of routing edge
+              application data traffic from its edges to user device in their home
+              location. This is the case where user devices are served in their home
+              region (requesting platform region, non-roaming) but the corresponding
+              edge application are in operator platform edges. Anchoring - Operator
+              platform is capable of routing edge application traffic for roaming
+              user devices to edge application in user device home network. Service
+              APIs - Capability to handle Service APIs (e.g., CAMARA APIs) from the
+              Leading OP
+            enum:
+            - homeRouting
+            - Anchoring
+            - serviceAPIs
+            - faultMgmt
+            - eventMgmt
+            - resourceMonitor
+            type: string
+          type: array
+      required:
+      - federationContextId
+      - partnerOPFederationId
+      - platformCaps
+      type: object
+    FederationSupportedAPIs:
+      example:
+        artefactAPI: null
+        availabilityZoneAPI: null
+        edgeApplicationAPI: null
+        eventManagementAPI: null
+        faultManagementAPI: null
+        federationBaseAPI:
+          apiOperations:
+          - href: href
+            httpMethods:
+            - POST
+            - POST
+          - href: href
+            httpMethods:
+            - POST
+            - POST
+          name: FEDERATION
+        fileAPI: null
+        resourceMonitoringAPI: null
+        serviceAPIFederation: null
+      properties:
+        artefactAPI:
+          $ref: '#/components/schemas/FederationAPIResources'
+        availabilityZoneAPI:
+          $ref: '#/components/schemas/FederationAPIResources'
+        edgeApplicationAPI:
+          $ref: '#/components/schemas/FederationAPIResources'
+        eventManagementAPI:
+          $ref: '#/components/schemas/FederationAPIResources'
+        faultManagementAPI:
+          $ref: '#/components/schemas/FederationAPIResources'
+        federationBaseAPI:
+          $ref: '#/components/schemas/FederationAPIResources'
+        fileAPI:
+          $ref: '#/components/schemas/FederationAPIResources'
+        resourceMonitoringAPI:
+          $ref: '#/components/schemas/FederationAPIResources'
+        serviceAPIFederation:
+          $ref: '#/components/schemas/FederationAPIResources'
+      required:
+      - artefactAPI
+      - availabilityZoneAPI
+      - edgeApplicationAPI
+      - federationBaseAPI
+      - fileAPI
+      type: object
+    FileId:
+      description: A globally unique identifier associated with the image file. Originating
+        OP generates this identifier when file is uploaded over NBI.
+      format: uuid
+      type: string
+    FixedNetworkIds:
+      description: List of network identifier associated with the fixed line network
+        of the operator platform.
+      items:
+        type: string
+      minItems: 1
+      type: array
+    Flavour:
+      example:
+        cpuArchType: ISA_X86
+        cpuExclusivity: true
+        flavourId: flavourId
+        fpga: 4
+        gpu:
+        - null
+        - null
+        hugepages:
+        - null
+        - null
+        memorySize: 3
+        numCPU: 9
+        storageSize: 2
+        supportedOSTypes:
+        - architecture: x86_64
+          distribution: RHEL
+          license: OS_LICENSE_TYPE_FREE
+          version: OS_VERSION_UBUNTU_2204_LTS
+        - architecture: x86_64
+          distribution: RHEL
+          license: OS_LICENSE_TYPE_FREE
+          version: OS_VERSION_UBUNTU_2204_LTS
+        vpu: 7
+      properties:
+        cpuArchType:
+          $ref: '#/components/schemas/CPUArchType'
+        cpuExclusivity:
+          description: Support for exclusive CPUs
+          type: boolean
+        flavourId:
+          $ref: '#/components/schemas/FlavourId'
+        fpga:
+          description: Number of FPGAs
+          format: int32
+          type: integer
+        gpu:
+          items:
+            $ref: '#/components/schemas/GpuInfo'
+          type: array
+        hugepages:
+          items:
+            $ref: '#/components/schemas/HugePage'
+          type: array
+        memorySize:
+          description: Amount of RAM in Mbytes
+          format: int32
+          type: integer
+        numCPU:
+          description: Number of available vCPUs
+          format: int32
+          type: integer
+        storageSize:
+          description: Amount of disk storage in Gbytes
+          format: int32
+          type: integer
+        supportedOSTypes:
+          description: A list of operating systems which this flavour configuration
+            can support e.g., RHEL Linux, Ubuntu 18.04 LTS, MS Windows 2012 R2.
+          items:
+            $ref: '#/components/schemas/OSType'
+          minItems: 1
+          type: array
+        vpu:
+          description: Number of Intel VPUs available
+          type: integer
+      required:
+      - cpuArchType
+      - flavourId
+      - memorySize
+      - numCPU
+      - storageSize
+      - supportedOSTypes
+      type: object
+    FlavourId:
+      description: An identifier to refer to a specific combination of compute resources
+      type: string
+    Fqdn:
+      type: string
+    GeoLocation:
+      description: Latitude,Longitude as decimal fraction up to 4 digit precision
+      pattern: ^([-+]?)([\d]{1,2})((((\.)([\d]{1,4}))?(,)))(([-+]?)([\d]{1,3})((\.)([\d]{1,4}))?)$
+      type: string
+    GpuInfo:
+      example:
+        gpuMemory: 1
+        gpuModeName: gpuModeName
+        gpuVendorType: Nvidia
+        numGPU: 5
+      properties:
+        gpuMemory:
+          description: GPU memory in Mbytes
+          type: integer
+        gpuModeName:
+          description: "Model name corresponding to vendorType may include info e.g.\
+            \ for NVIDIA, model name could be \u201CTesla M60\u201D, \u201CTesla V100\u201D\
+            \ etc."
+          type: string
+        gpuVendorType:
+          description: GPU vendor name e.g. NVIDIA, AMD etc.
+          enum:
+          - GPU_PROVIDER_NVIDIA
+          - GPU_PROVIDER_AMD
+          example: Nvidia
+          type: string
+        numGPU:
+          description: Number of GPUs
+          type: integer
+      required:
+      - gpuMemory
+      - gpuModeName
+      - gpuVendorType
+      - numGPU
+      type: object
+    HttpMethods:
+      enum:
+      - POST
+      - PUT
+      - PATCH
+      - DELETE
+      - GET
+      type: string
+    HttpResources:
+      example:
+        href: href
+        httpMethods:
+        - POST
+        - POST
+      properties:
+        href:
+          $ref: '#/components/schemas/Uri'
+        httpMethods:
+          description: List of HTTP Methods supported for the given API category
+          items:
+            $ref: '#/components/schemas/HttpMethods'
+          type: array
+      required:
+      - href
+      - httpMethods
+      type: object
+    HugePage:
+      example:
+        number: 7
+        pageSize: 2MB
+      properties:
+        number:
+          description: Total number of huge pages
+          type: integer
+        pageSize:
+          description: Size of hugepage
+          enum:
+          - 2MB
+          - 4MB
+          - 1GB
+          type: string
+      required:
+      - number
+      - pageSize
+      type: object
+    InstanceIdentifier:
+      description: Unique identifier generated by the partner OP to identify an instance
+        of the application on a specific zone.
+      type: string
+    InstanceState:
+      description: Running status of the application instance.
+      enum:
+      - PENDING
+      - READY
+      - FAILED
+      - TERMINATING
+      type: string
+    InterfaceDetails:
+      properties:
+        InterfaceName:
+          description: Interface Name. Required only if application has to be attached
+            to a network other than default.
+          pattern: ^[a-z][a-z0-9]{3}$
+          type: string
+        commPort:
+          description: Port number exposed by the component. OP may generate a dynamic
+            port towards the UCs corresponding to this internal port and forward the
+            client traffic from dynamic port to container Port.
+          format: int32
+          maximum: 65535
+          minimum: 1
+          type: integer
+        commProtocol:
+          description: Defines the IP transport communication protocol i.e., TCP,
+            UDP or HTTP
+          enum:
+          - TCP
+          - UDP
+          - HTTP_HTTPS
+          type: string
+        interfaceId:
+          description: Each Port and corresponding traffic protocol exposed by the
+            component is identified by a name. Application client on user device requires
+            this to uniquely identify the interface.
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_]{6,30}[A-Za-z0-9]$
+          type: string
+        network:
+          description: Name of the network.  In case the application has to be associated
+            with more than 1 network then app provider must define the name of the
+            network on which this interface has to be exposed.  This parameter is
+            required only if the port has to be exposed on a specific network other
+            than default.
+          pattern: ^[A-Za-z][A-Za-z0-9_]{6,30}[A-Za-z0-9]$
+          type: string
+        visibilityType:
+          description: Defines whether the interface is exposed to outer world or
+            not i.e., external, or internal. If this is set to "external", then it
+            is exposed to external applications otherwise it is exposed internally
+            to edge application components within edge cloud. When exposed to external
+            world, an external dynamic port is assigned for UC traffic and mapped
+            to the internal container Port
+          enum:
+          - VISIBILITY_EXTERNAL
+          - VISIBILITY_INTERNAL
+          type: string
+      required:
+      - commPort
+      - commProtocol
+      - interfaceId
+      - visibilityType
+      type: object
+    InvalidParam:
+      properties:
+        param:
+          type: string
+        reason:
+          type: string
+      required:
+      - param
+      type: object
+    Ipv4Addr:
+      example: 198.51.100.1
+      pattern: ^(([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])$
+      type: string
+    Ipv6Addr:
+      allOf:
+      - pattern: ^((:|(0?|([1-9a-f][0-9a-f]{0,3}))):)((0?|([1-9a-f][0-9a-f]{0,3})):){0,6}(:|(0?|([1-9a-f][0-9a-f]{0,3})))$
+      - pattern: ^((([^:]+:){7}([^:]+))|((([^:]+:)*[^:]+)?::(([^:]+:)*[^:]+)?))$
+      example: 2001:db8:85a3::8a2e:370:7334
+      type: string
+    Mcc:
+      pattern: ^\d{3}$
+      type: string
+    Mnc:
+      pattern: ^\d{2,3}$
+      type: string
+    MobileNetworkIds:
+      example:
+        mcc: mcc
+        mncs:
+        - mncs
+        - mncs
+      properties:
+        mcc:
+          $ref: '#/components/schemas/Mcc'
+        mncs:
+          items:
+            $ref: '#/components/schemas/Mnc'
+          minItems: 1
+          type: array
+      type: object
+    OSType:
+      example:
+        architecture: x86_64
+        distribution: RHEL
+        license: OS_LICENSE_TYPE_FREE
+        version: OS_VERSION_UBUNTU_2204_LTS
+      properties:
+        architecture:
+          enum:
+          - x86_64
+          - x86
+          example: x86_64
+          type: string
+        distribution:
+          enum:
+          - RHEL
+          - UBUNTU
+          - COREOS
+          - FEDORA
+          - WINDOWS
+          - OTHER
+          type: string
+        license:
+          enum:
+          - OS_LICENSE_TYPE_FREE
+          - OS_LICENSE_TYPE_ON_DEMAND
+          - NOT_SPECIFIED
+          type: string
+        version:
+          enum:
+          - OS_VERSION_UBUNTU_2204_LTS
+          - OS_VERSION_RHEL_8
+          - OS_VERSION_RHEL_7
+          - OS_VERSION_DEBIAN_11
+          - OS_VERSION_COREOS_STABLE
+          - OS_MS_WINDOWS_2012_R2
+          - OTHER
+          type: string
+      required:
+      - architecture
+      - distribution
+      - license
+      - version
+      type: object
+    ObjectRepoLocation:
+      example:
+        password: password
+        repoURL: repoURL
+        token: token
+        userName: userName
+      properties:
+        password:
+          description: Password to access the repository
+          type: string
+        repoURL:
+          $ref: '#/components/schemas/Uri'
+        token:
+          description: Authorization token to access the repository
+          type: string
+        userName:
+          description: Username to access the repository
+          type: string
+      type: object
+    PersistentVolumeDetails:
+      properties:
+        accessMode:
+          default: RW
+          description: Values are RW (read/write) and RO (read-only)l
+          enum:
+          - RW
+          - RO
+          type: string
+        ephemeralType:
+          default: false
+          description: It indicates the ephemeral storage on the node and contents
+            are not preserved if containers restarts
+          type: boolean
+        sharingPolicy:
+          default: EXCLUSIVE
+          description: Exclusive or Shared. If shared, then in case of multiple containers
+            same volume will be shared across the containers.
+          enum:
+          - EXCLUSIVE
+          - SHARED
+          type: string
+        volumeMountPath:
+          description: Defines the mount path of the volume
+          type: string
+        volumeName:
+          description: Human readable name for the volume
+          type: string
+        volumeSize:
+          description: size of the volume given by user (10GB, 20GB, 50 GB or 100GB)
+          enum:
+          - 10Gi
+          - 20Gi
+          - 50Gi
+          - 100Gi
+          type: string
+      required:
+      - volumeMountPath
+      - volumeName
+      - volumeSize
+      type: object
+    Port:
+      minimum: 0
+      type: integer
+    ProblemDetails:
+      properties:
+        cause:
+          type: string
+        detail:
+          type: string
+        invalidParams:
+          items:
+            $ref: '#/components/schemas/InvalidParam'
+          minItems: 1
+          type: array
+        title:
+          type: string
+      type: object
+    ServiceEndpoint:
+      anyOf:
+      - required:
+        - fqdn
+      - required:
+        - ipv4Addresses
+      - required:
+        - ipv6Addresses
+      example:
+        fqdn: fqdn
+        ipv4Addresses:
+        - 198.51.100.1
+        - 198.51.100.1
+        ipv6Addresses:
+        - 2001:db8:85a3::8a2e:370:7334
+        - 2001:db8:85a3::8a2e:370:7334
+        port: 0
+      properties:
+        fqdn:
+          $ref: '#/components/schemas/Fqdn'
+        ipv4Addresses:
+          items:
+            $ref: '#/components/schemas/Ipv4Addr'
+          minItems: 1
+          type: array
+        ipv6Addresses:
+          items:
+            $ref: '#/components/schemas/Ipv6Addr'
+          minItems: 1
+          type: array
+        port:
+          $ref: '#/components/schemas/Port'
+      required:
+      - port
+      type: object
+    State:
+      example:
+        alarmState: RAISED
+      properties:
+        alarmState:
+          description: Defines the alarm state during its life cycle (raised | updated
+            | cleared).
+          enum:
+          - RAISED
+          - UPDATED
+          - CLEAR
+          type: string
+      required:
+      - alarmState
+      type: object
+    Status:
+      enum:
+      - FAILED
+      - TEMPORARY_FAILURE
+      - AVAILABLE
+      - LOCKED
+      - NOT_AVAILABLE
+      type: string
+    Uri:
+      type: string
+    Vcpu:
+      description: Number of vcpus in whole, decimal up to millivcpu, or millivcpu
+        format.
+      example: '{"whole":{"value":2},"decimal":{"value":0.5},"millivcpu":{"value":"500m"}}'
+      pattern: ^\d+((\.\d{1,3})|(m))?$
+      type: string
+    Version:
+      description: Versioning info in the format major.minor.patch
+      pattern: ^(\d{1,2}\.)?(\d{1,2}\.)?(\d{1,2})$
+      type: string
+    VirtImageType:
+      description: Indicate if the file is Container image or VM image (QCOW2, OVA)
+      enum:
+      - QCOW2
+      - DOCKER
+      - OVA
+      type: string
+    ZoneDetails:
+      example:
+        geographyDetails: geographyDetails
+        geolocation: geolocation
+        zoneId: zoneId
+      properties:
+        geographyDetails:
+          description: Details about cities or state covered by the edge. Details
+            about the type of locality for eg rural, urban, industrial etc. This information
+            is defined in human readable form.
+          type: string
+        geolocation:
+          $ref: '#/components/schemas/GeoLocation'
+        zoneId:
+          $ref: '#/components/schemas/ZoneIdentifier'
+      required:
+      - geographyDetails
+      - geolocation
+      - zoneId
+      type: object
+    ZoneIdentifier:
+      description: Human readable name of the zone.
+      pattern: ^[A-Za-z0-9][A-Za-z0-9-]*$
+      type: string
+    ZoneRegisteredData:
+      example:
+        computeResourceQuotaLimits:
+        - null
+        - null
+        flavoursSupported:
+        - cpuArchType: ISA_X86
+          cpuExclusivity: true
+          flavourId: flavourId
+          fpga: 4
+          gpu:
+          - null
+          - null
+          hugepages:
+          - null
+          - null
+          memorySize: 3
+          numCPU: 9
+          storageSize: 2
+          supportedOSTypes:
+          - architecture: x86_64
+            distribution: RHEL
+            license: OS_LICENSE_TYPE_FREE
+            version: OS_VERSION_UBUNTU_2204_LTS
+          - architecture: x86_64
+            distribution: RHEL
+            license: OS_LICENSE_TYPE_FREE
+            version: OS_VERSION_UBUNTU_2204_LTS
+          vpu: 7
+        - cpuArchType: ISA_X86
+          cpuExclusivity: true
+          flavourId: flavourId
+          fpga: 4
+          gpu:
+          - null
+          - null
+          hugepages:
+          - null
+          - null
+          memorySize: 3
+          numCPU: 9
+          storageSize: 2
+          supportedOSTypes:
+          - architecture: x86_64
+            distribution: RHEL
+            license: OS_LICENSE_TYPE_FREE
+            version: OS_VERSION_UBUNTU_2204_LTS
+          - architecture: x86_64
+            distribution: RHEL
+            license: OS_LICENSE_TYPE_FREE
+            version: OS_VERSION_UBUNTU_2204_LTS
+          vpu: 7
+        networkResources:
+          dedicatedNIC: 1
+          egressBandWidth: 1
+          supportDPDK: true
+          supportSriov: true
+        reservedComputeResources:
+        - cpuArchType: ISA_X86_64
+          cpuExclusivity: true
+          diskStorage: 6
+          fpga: 2
+          gpu:
+          - gpuMemory: 1
+            gpuModeName: gpuModeName
+            gpuVendorType: Nvidia
+            numGPU: 5
+          - gpuMemory: 1
+            gpuModeName: gpuModeName
+            gpuVendorType: Nvidia
+            numGPU: 5
+          hugepages:
+          - number: 7
+            pageSize: 2MB
+          - number: 7
+            pageSize: 2MB
+          memory: 0
+          numCPU: '{"whole":{"value":2},"decimal":{"value":0.5},"millivcpu":{"value":"500m"}}'
+          vpu: 5
+        - cpuArchType: ISA_X86_64
+          cpuExclusivity: true
+          diskStorage: 6
+          fpga: 2
+          gpu:
+          - gpuMemory: 1
+            gpuModeName: gpuModeName
+            gpuVendorType: Nvidia
+            numGPU: 5
+          - gpuMemory: 1
+            gpuModeName: gpuModeName
+            gpuVendorType: Nvidia
+            numGPU: 5
+          hugepages:
+          - number: 7
+            pageSize: 2MB
+          - number: 7
+            pageSize: 2MB
+          memory: 0
+          numCPU: '{"whole":{"value":2},"decimal":{"value":0.5},"millivcpu":{"value":"500m"}}'
+          vpu: 5
+        zoneId: zoneId
+        zoneServiceLevelObjsInfo:
+          jitterRanges:
+            maxJitter: 1
+            minJitter: 1
+          latencyRanges:
+            maxLatency: 6
+            minLatency: 1
+          throughputRanges:
+            maxThroughput: 5
+            minThroughput: 1
+      properties:
+        computeResourceQuotaLimits:
+          description: Max quota on resources partner OP allows over reserved resources.
+          items:
+            $ref: '#/components/schemas/ComputeResourceInfo'
+          minItems: 1
+          type: array
+        flavoursSupported:
+          items:
+            $ref: '#/components/schemas/Flavour'
+          minItems: 1
+          type: array
+        networkResources:
+          $ref: '#/components/schemas/ZoneRegisteredData_networkResources'
+        reservedComputeResources:
+          description: Resources exclusively reserved for the originator OP.
+          items:
+            $ref: '#/components/schemas/ComputeResourceInfo'
+          minItems: 1
+          type: array
+        zoneId:
+          $ref: '#/components/schemas/ZoneIdentifier'
+        zoneServiceLevelObjsInfo:
+          $ref: '#/components/schemas/ZoneRegisteredData_zoneServiceLevelObjsInfo'
+      required:
+      - computeResourceQuotaLimits
+      - flavoursSupported
+      - reservedComputeResources
+      - zoneId
+      type: object
+    ZoneRegisteredData_networkResources:
+      example:
+        dedicatedNIC: 1
+        egressBandWidth: 1
+        supportDPDK: true
+        supportSriov: true
+      properties:
+        dedicatedNIC:
+          description: Number of network interface cards which can be dedicatedly
+            assigned to application pods on isolated networks. This includes virtual
+            as well physical NICs
+          format: int32
+          type: integer
+        egressBandWidth:
+          description: Max dl throughput that this edge can offer. It is defined in
+            Mbps.
+          format: int32
+          type: integer
+        supportDPDK:
+          description: If this zone supports DPDK based networking.
+          type: boolean
+        supportSriov:
+          description: If this zone support SRIOV networks or not
+          type: boolean
+      required:
+      - dedicatedNIC
+      - egressBandWidth
+      - supportDPDK
+      - supportSriov
+      type: object
+    ZoneRegisteredData_zoneServiceLevelObjsInfo:
+      description: "It is a measure of the actual amount of data that is being sent\
+        \ over a network per unit of time and indicates m\xE1ximum supported value\
+        \ for a zone"
+      example:
+        jitterRanges:
+          maxJitter: 1
+          minJitter: 1
+        latencyRanges:
+          maxLatency: 6
+          minLatency: 1
+        throughputRanges:
+          maxThroughput: 5
+          minThroughput: 1
+      properties:
+        jitterRanges:
+          $ref: '#/components/schemas/ZoneRegisteredData_zoneServiceLevelObjsInfo_jitterRanges'
+        latencyRanges:
+          $ref: '#/components/schemas/ZoneRegisteredData_zoneServiceLevelObjsInfo_latencyRanges'
+        throughputRanges:
+          $ref: '#/components/schemas/ZoneRegisteredData_zoneServiceLevelObjsInfo_throughputRanges'
+      required:
+      - jitterRanges
+      - latencyRanges
+      - throughputRanges
+      type: object
+    ZoneRegisteredData_zoneServiceLevelObjsInfo_jitterRanges:
+      example:
+        maxJitter: 1
+        minJitter: 1
+      properties:
+        maxJitter:
+          description: The maximum limit of network jitter between UC and Edge App
+            in milli seconds.
+          format: int32
+          type: integer
+        minJitter:
+          format: int32
+          minimum: 1
+          type: integer
+      type: object
+    ZoneRegisteredData_zoneServiceLevelObjsInfo_latencyRanges:
+      example:
+        maxLatency: 6
+        minLatency: 1
+      properties:
+        maxLatency:
+          description: The maximum limit of latency between UC and Edge App in milli
+            seconds.
+          format: int32
+          type: integer
+        minLatency:
+          description: "The time for data/packet to reach from UC to edge application.\
+            \ It represent m\xEDnimum latency in milli seconds that may exist between\
+            \ UCs and edge apps in this zone but it can be higher in actual."
+          format: int32
+          minimum: 1
+          type: integer
+      type: object
+    ZoneRegisteredData_zoneServiceLevelObjsInfo_throughputRanges:
+      example:
+        maxThroughput: 5
+        minThroughput: 1
+      properties:
+        maxThroughput:
+          description: The maximum limit of network throughput between UC and Edge
+            App in Mega bits per seconds (Mbps).
+          format: int32
+          type: integer
+        minThroughput:
+          description: The minimum limit of network throughput between UC and Edge
+            App in Mega bits per seconds (Mbps).
+          format: int32
+          minimum: 1
+          type: integer
+      type: object
+    ZoneRegistrationRequestData:
+      properties:
+        acceptedAvailabilityZones:
+          items:
+            $ref: '#/components/schemas/ZoneIdentifier'
+          minItems: 1
+          type: array
+        availZoneNotifLink:
+          $ref: '#/components/schemas/Uri'
+      required:
+      - acceptedAvailabilityZones
+      - availZoneNotifLink
+      type: object
+    ZoneRegistrationResponseData:
+      example:
+        acceptedZoneResourceInfo:
+        - computeResourceQuotaLimits:
+          - null
+          - null
+          flavoursSupported:
+          - cpuArchType: ISA_X86
+            cpuExclusivity: true
+            flavourId: flavourId
+            fpga: 4
+            gpu:
+            - null
+            - null
+            hugepages:
+            - null
+            - null
+            memorySize: 3
+            numCPU: 9
+            storageSize: 2
+            supportedOSTypes:
+            - architecture: x86_64
+              distribution: RHEL
+              license: OS_LICENSE_TYPE_FREE
+              version: OS_VERSION_UBUNTU_2204_LTS
+            - architecture: x86_64
+              distribution: RHEL
+              license: OS_LICENSE_TYPE_FREE
+              version: OS_VERSION_UBUNTU_2204_LTS
+            vpu: 7
+          - cpuArchType: ISA_X86
+            cpuExclusivity: true
+            flavourId: flavourId
+            fpga: 4
+            gpu:
+            - null
+            - null
+            hugepages:
+            - null
+            - null
+            memorySize: 3
+            numCPU: 9
+            storageSize: 2
+            supportedOSTypes:
+            - architecture: x86_64
+              distribution: RHEL
+              license: OS_LICENSE_TYPE_FREE
+              version: OS_VERSION_UBUNTU_2204_LTS
+            - architecture: x86_64
+              distribution: RHEL
+              license: OS_LICENSE_TYPE_FREE
+              version: OS_VERSION_UBUNTU_2204_LTS
+            vpu: 7
+          networkResources:
+            dedicatedNIC: 1
+            egressBandWidth: 1
+            supportDPDK: true
+            supportSriov: true
+          reservedComputeResources:
+          - cpuArchType: ISA_X86_64
+            cpuExclusivity: true
+            diskStorage: 6
+            fpga: 2
+            gpu:
+            - gpuMemory: 1
+              gpuModeName: gpuModeName
+              gpuVendorType: Nvidia
+              numGPU: 5
+            - gpuMemory: 1
+              gpuModeName: gpuModeName
+              gpuVendorType: Nvidia
+              numGPU: 5
+            hugepages:
+            - number: 7
+              pageSize: 2MB
+            - number: 7
+              pageSize: 2MB
+            memory: 0
+            numCPU: '{"whole":{"value":2},"decimal":{"value":0.5},"millivcpu":{"value":"500m"}}'
+            vpu: 5
+          - cpuArchType: ISA_X86_64
+            cpuExclusivity: true
+            diskStorage: 6
+            fpga: 2
+            gpu:
+            - gpuMemory: 1
+              gpuModeName: gpuModeName
+              gpuVendorType: Nvidia
+              numGPU: 5
+            - gpuMemory: 1
+              gpuModeName: gpuModeName
+              gpuVendorType: Nvidia
+              numGPU: 5
+            hugepages:
+            - number: 7
+              pageSize: 2MB
+            - number: 7
+              pageSize: 2MB
+            memory: 0
+            numCPU: '{"whole":{"value":2},"decimal":{"value":0.5},"millivcpu":{"value":"500m"}}'
+            vpu: 5
+          zoneId: zoneId
+          zoneServiceLevelObjsInfo:
+            jitterRanges:
+              maxJitter: 1
+              minJitter: 1
+            latencyRanges:
+              maxLatency: 6
+              minLatency: 1
+            throughputRanges:
+              maxThroughput: 5
+              minThroughput: 1
+        - computeResourceQuotaLimits:
+          - null
+          - null
+          flavoursSupported:
+          - cpuArchType: ISA_X86
+            cpuExclusivity: true
+            flavourId: flavourId
+            fpga: 4
+            gpu:
+            - null
+            - null
+            hugepages:
+            - null
+            - null
+            memorySize: 3
+            numCPU: 9
+            storageSize: 2
+            supportedOSTypes:
+            - architecture: x86_64
+              distribution: RHEL
+              license: OS_LICENSE_TYPE_FREE
+              version: OS_VERSION_UBUNTU_2204_LTS
+            - architecture: x86_64
+              distribution: RHEL
+              license: OS_LICENSE_TYPE_FREE
+              version: OS_VERSION_UBUNTU_2204_LTS
+            vpu: 7
+          - cpuArchType: ISA_X86
+            cpuExclusivity: true
+            flavourId: flavourId
+            fpga: 4
+            gpu:
+            - null
+            - null
+            hugepages:
+            - null
+            - null
+            memorySize: 3
+            numCPU: 9
+            storageSize: 2
+            supportedOSTypes:
+            - architecture: x86_64
+              distribution: RHEL
+              license: OS_LICENSE_TYPE_FREE
+              version: OS_VERSION_UBUNTU_2204_LTS
+            - architecture: x86_64
+              distribution: RHEL
+              license: OS_LICENSE_TYPE_FREE
+              version: OS_VERSION_UBUNTU_2204_LTS
+            vpu: 7
+          networkResources:
+            dedicatedNIC: 1
+            egressBandWidth: 1
+            supportDPDK: true
+            supportSriov: true
+          reservedComputeResources:
+          - cpuArchType: ISA_X86_64
+            cpuExclusivity: true
+            diskStorage: 6
+            fpga: 2
+            gpu:
+            - gpuMemory: 1
+              gpuModeName: gpuModeName
+              gpuVendorType: Nvidia
+              numGPU: 5
+            - gpuMemory: 1
+              gpuModeName: gpuModeName
+              gpuVendorType: Nvidia
+              numGPU: 5
+            hugepages:
+            - number: 7
+              pageSize: 2MB
+            - number: 7
+              pageSize: 2MB
+            memory: 0
+            numCPU: '{"whole":{"value":2},"decimal":{"value":0.5},"millivcpu":{"value":"500m"}}'
+            vpu: 5
+          - cpuArchType: ISA_X86_64
+            cpuExclusivity: true
+            diskStorage: 6
+            fpga: 2
+            gpu:
+            - gpuMemory: 1
+              gpuModeName: gpuModeName
+              gpuVendorType: Nvidia
+              numGPU: 5
+            - gpuMemory: 1
+              gpuModeName: gpuModeName
+              gpuVendorType: Nvidia
+              numGPU: 5
+            hugepages:
+            - number: 7
+              pageSize: 2MB
+            - number: 7
+              pageSize: 2MB
+            memory: 0
+            numCPU: '{"whole":{"value":2},"decimal":{"value":0.5},"millivcpu":{"value":"500m"}}'
+            vpu: 5
+          zoneId: zoneId
+          zoneServiceLevelObjsInfo:
+            jitterRanges:
+              maxJitter: 1
+              minJitter: 1
+            latencyRanges:
+              maxLatency: 6
+              minLatency: 1
+            throughputRanges:
+              maxThroughput: 5
+              minThroughput: 1
+      properties:
+        acceptedZoneResourceInfo:
+          items:
+            $ref: '#/components/schemas/ZoneRegisteredData'
+          minItems: 1
+          type: array
+      required:
+      - acceptedZoneResourceInfo
+      type: object
+    appId_zoneForbid_body:
+      items:
+        description: List of zones where application instantiation shall be forbidden
+          or allowed.
+        type: object
+      minItems: 1
+      properties:
+        forbid:
+          description: Value 'true' will forbid application instantiation on this
+            zone.  No new instance of the application can be created on this zone.
+          type: boolean
+        zoneId:
+          $ref: '#/components/schemas/ZoneIdentifier'
+      required:
+      - forbid
+      - zoneId
+      type: array
+    app_appId_body:
+      minProperties: 1
+      properties:
+        appComponentSpecs:
+          $ref: '#/components/schemas/AppComponentSpecs'
+        appUpdQoSProfile:
+          $ref: '#/components/schemas/federationContextIdapplicationonboardingappappId_appUpdQoSProfile'
+      type: object
+    application_lcm_body:
+      properties:
+        appId:
+          $ref: '#/components/schemas/AppIdentifier'
+        appInstCallbackLink:
+          $ref: '#/components/schemas/Uri'
+        appProviderId:
+          $ref: '#/components/schemas/AppProviderId'
+        appVersion:
+          description: Version info of the application
+          type: string
+        zoneInfo:
+          $ref: '#/components/schemas/federationContextIdapplicationlcm_zoneInfo'
+      required:
+      - appId
+      - appInstCallbackLink
+      - appProviderId
+      - appVersion
+      - zoneInfo
+      type: object
+    application_onboarding_body:
+      properties:
+        appComponentSpecs:
+          $ref: '#/components/schemas/AppComponentSpecs'
+        appDeploymentZones:
+          description: Details about partner OP zones where the application should
+            be made available;  This field when specified will instruct the OP to
+            restrict application instantiation only on the listed zones.
+          items:
+            $ref: '#/components/schemas/ZoneIdentifier'
+          minItems: 1
+          type: array
+        appId:
+          $ref: '#/components/schemas/AppIdentifier'
+        appMetaData:
+          $ref: '#/components/schemas/AppMetaData'
+        appProviderId:
+          $ref: '#/components/schemas/AppProviderId'
+        appQoSProfile:
+          $ref: '#/components/schemas/AppQoSProfile'
+        appStatusCallbackLink:
+          $ref: '#/components/schemas/Uri'
+      required:
+      - appComponentSpecs
+      - appId
+      - appMetaData
+      - appProviderId
+      - appQoSProfile
+      - appStatusCallbackLink
+      type: object
+    federationContextId_artefact_body:
+      properties:
+        appProviderId:
+          $ref: '#/components/schemas/AppProviderId'
+        artefactDescription:
+          description: Brief description of the artefact by the application provider
+          maxLength: 256
+          type: string
+        artefactDescriptorType:
+          description: Type of descriptor present in the artefact.  App provider can
+            either define either a Helm chart or a Terraform script or container spec.
+          enum:
+          - HELM
+          - TERRAFORM
+          - ANSIBLE
+          - SHELL
+          - COMPONENTSPEC
+          type: string
+        artefactFile:
+          description: Helm archive/Terraform archive/container spec file or Binary
+            image associated with an application component.
+          format: binary
+          type: string
+        artefactFileFormat:
+          description: Artefacts like Helm charts or Terraform scripts may need compressed
+            format.
+          enum:
+          - WINZIP
+          - TAR
+          - TEXT
+          - TARGZ
+          type: string
+        artefactFileName:
+          description: Name of the file.
+          maxLength: 32
+          minLength: 8
+          type: string
+        artefactId:
+          $ref: '#/components/schemas/ArtefactId'
+        artefactName:
+          description: Name of the artefact.
+          type: string
+        artefactRepoLocation:
+          $ref: '#/components/schemas/ObjectRepoLocation'
+        artefactVersionInfo:
+          description: Artefact version information
+          type: string
+        artefactVirtType:
+          enum:
+          - VM_TYPE
+          - CONTAINER_TYPE
+          type: string
+        componentSpec:
+          description: Details about compute, networking and storage requirements
+            for each component of the application. App provider should define all
+            information needed to instantiate the component. If artefact is being
+            defined at component level this section should have information just about
+            the component. In case the artefact is being defined at application level
+            the section should provide details about all the components.
+          items:
+            $ref: '#/components/schemas/ComponentSpec'
+          minItems: 1
+          type: array
+        repoType:
+          description: "Artefact or file repository location. PUBLICREPO is used of\
+            \ public URLs like GitHub, Helm repo, docker registry etc., PRIVATEREPO\
+            \ is used for private repo managed by the application developer, UPLOAD\
+            \ is for the case when artefact/file is uploaded from MEC web portal.\
+            \ OP should pull the image from \u2018repoUrl' immediately after receiving\
+            \ the request and then send back the response. In case the repoURL corresponds\
+            \ to a docker registry, use docker v2 http api to do the pull."
+          enum:
+          - PRIVATEREPO
+          - PUBLICREPO
+          - UPLOAD
+          type: string
+      required:
+      - appProviderId
+      - artefactDescriptorType
+      - artefactId
+      - artefactName
+      - artefactVersionInfo
+      - artefactVirtType
+      - componentSpec
+      type: object
+    federationContextId_files_body:
+      properties:
+        appProviderId:
+          $ref: '#/components/schemas/AppProviderId'
+        checksum:
+          description: MD5 checksum for VM and file-based images, sha256 digest for
+            containers
+          type: string
+        file:
+          description: Binary image associated with an application component.
+          format: binary
+          type: string
+        fileDescription:
+          description: Brief description about the image file.
+          maxLength: 128
+          minLength: 8
+          type: string
+        fileId:
+          $ref: '#/components/schemas/FileId'
+        fileName:
+          description: Name of the image file.   App provides specifies this name
+            when image is uploaded on originating OP over NBI.
+          pattern: ^[A-Za-z][A-Za-z0-9_]{7,31}$
+          type: string
+        fileRepoLocation:
+          $ref: '#/components/schemas/ObjectRepoLocation'
+        fileType:
+          $ref: '#/components/schemas/VirtImageType'
+        fileVersionInfo:
+          description: File version information
+          type: string
+        imgInsSetArch:
+          $ref: '#/components/schemas/CPUArchType'
+        imgOSType:
+          $ref: '#/components/schemas/OSType'
+        repoType:
+          description: "Artefact or file repository location. PUBLICREPO is used of\
+            \ public URLs like GitHub, Helm repo, docker registry etc., PRIVATEREPO\
+            \ is used for private repo managed by the application developer, UPLOAD\
+            \ is for the case when artefact/file is uploaded from MEC web portal.\
+            \  OP should pull the image from \u2018repoUrl' immediately after receiving\
+            \ the request and then send back the response. In case the repoURL corresponds\
+            \ to a docker registry, use docker v2 http api to do the pull."
+          enum:
+          - PRIVATEREPO
+          - PUBLICREPO
+          - UPLOAD
+          type: string
+      required:
+      - appProviderId
+      - fileId
+      - fileName
+      - fileType
+      - fileVersionInfo
+      - imgInsSetArch
+      - imgOSType
+      type: object
+    federationContextId_partner_body:
+      properties:
+        addFixedNetworkIds:
+          $ref: '#/components/schemas/FixedNetworkIds'
+        addMobileNetworkIds:
+          $ref: '#/components/schemas/MobileNetworkIds'
+        modificationDate:
+          description: Date and time of the federation modification by the originating
+            partner OP
+          format: date-time
+          type: string
+        objectType:
+          enum:
+          - MOBILE_NETWORK_CODES
+          - FIXED_NETWORK_CODES
+          type: string
+        operationType:
+          enum:
+          - ADD_CODES
+          - REMOVE_CODES
+          - UPDATE_CODES
+          type: string
+        removeFixedNetworkIds:
+          $ref: '#/components/schemas/FixedNetworkIds'
+        removeMobileNetworkIds:
+          $ref: '#/components/schemas/MobileNetworkIds'
+      required:
+      - modificationDate
+      - objectType
+      - operationType
+      type: object
+    federationContextIdapplicationlcm_zoneInfo:
+      properties:
+        flavourId:
+          $ref: '#/components/schemas/FlavourId'
+        resPool:
+          description: Resource pool to be used for application instantiation on this
+            zone.  Valid only if IE 'resourceConsumption' is set to 'RESERVED_RES_SHALL'
+            or 'RESERVED_RES_PREFER'
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_]{6,30}[A-Za-z0-9]$
+          type: string
+        resourceConsumption:
+          default: RESERVED_RES_AVOID
+          description: Specifies if the application can be instantiated using pre-reserved
+            resource or not.  App provider can pre-reserve a pool of compute resource
+            on each zone.  'RESERVED_RES_SHALL' instruct OP to use only the pre-reserved
+            resources. 'RESERVED_RES_PREFER' instruct to first try using pre-reserved
+            resource, if none available go for non-reserved resources. 'RESERVED_RES_AVOID'
+            instruct OP not to use pre-reserved resource if possible, it is a choice
+            depending upon circumstances 'RESERVED_RES_FORBID' instruct OP not to
+            use pre-reserved resources.
+          enum:
+          - RESERVED_RES_SHALL
+          - RESERVED_RES_PREFER
+          - RESERVED_RES_AVOID
+          - RESERVED_RES_FORBID
+          type: string
+        zoneId:
+          type: string
+      required:
+      - flavourId
+      type: object
+    federationContextIdapplicationlcmappappIdappProviderappProviderId_appInstanceInfo:
+      example:
+        appInstIdentifier: appInstIdentifier
+        appInstanceState: PENDING
+      properties:
+        appInstIdentifier:
+          $ref: '#/components/schemas/InstanceIdentifier'
+        appInstanceState:
+          $ref: '#/components/schemas/InstanceState'
+      required:
+      - appInstIdentifier
+      - appInstanceState
+      type: object
+    federationContextIdapplicationonboardingappappId_appComponentSpecs:
+      properties:
+        artefactId:
+          $ref: '#/components/schemas/ArtefactId'
+        componentName:
+          description: Must be a valid RFC 1035 label name.  Component name must be
+            unique with an application
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_]{6,62}[A-Za-z0-9]$
+          type: string
+        serviceNameEW:
+          description: Must be a valid RFC 1035 label name.  This defines the DNS
+            name via which the component can be accessed via peer components. Access
+            via serviceNameEW is open on all ports.   Platform shall not expose serviceNameEW
+            externally outside edge.
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_]{6,62}[A-Za-z0-9]$
+          type: string
+        serviceNameNB:
+          description: Must be a valid RFC 1035 label name.  This defines the DNS
+            name via which the component can be accessed over NBI. Access via serviceNameNB
+            is restricted on specific ports. Platform shall expose component access
+            externally via this DNS name
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_]{6,62}[A-Za-z0-9]$
+          type: string
+      required:
+      - artefactId
+      type: object
+    federationContextIdapplicationonboardingappappId_appUpdQoSProfile:
+      description: Parameters corresponding to the performance constraints, tenancy
+        details etc.
+      properties:
+        appProvisioning:
+          default: true
+          description: Define if application can be instantiated or not
+          type: boolean
+        bandwidthRequired:
+          description: Data transfer bandwidth requirement (minimum limit) for the
+            application. It should in Mbits/sec
+          format: int32
+          minimum: 1
+          type: integer
+        latencyConstraints:
+          description: Latency requirements for the application.Allowed values (non-standardized)
+            are none, low and ultra-low. Ultra-Low may corresponds to range 15 - 30
+            msec, Low correspond to range 30 - 50 msec. None means 51 and above
+          enum:
+          - NONE
+          - LOW
+          - ULTRALOW
+          type: string
+        mobilitySupport:
+          default: false
+          description: "Indicates if an application is sensitive to user mobility\
+            \ and can be relocated. Default is \u201CFALSE\u201D"
+          type: boolean
+        multiUserClients:
+          description: Single user type application are designed to serve just one
+            client. Multi user type application is designed to serve multiple clients
+          enum:
+          - APP_TYPE_SINGLE_USER
+          - APP_TYPE_MULTI_USER
+          type: string
+        noOfUsersPerAppInst:
+          default: 1
+          description: Maximum no of clients that can connect to an instance of this
+            application. This parameter is relevant only for application of type multi
+            user
+          type: integer
+      type: object
+    inline_response_200:
+      example:
+        federationSupportedAPIs:
+          artefactAPI: null
+          availabilityZoneAPI: null
+          edgeApplicationAPI: null
+          eventManagementAPI: null
+          faultManagementAPI: null
+          federationBaseAPI:
+            apiOperations:
+            - href: href
+              httpMethods:
+              - POST
+              - POST
+            - href: href
+              httpMethods:
+              - POST
+              - POST
+            name: FEDERATION
+          fileAPI: null
+          resourceMonitoringAPI: null
+          serviceAPIFederation: null
+      properties:
+        federationSupportedAPIs:
+          $ref: '#/components/schemas/FederationSupportedAPIs'
+      required:
+      - federationSupportedAPIs
+      type: object
+    inline_response_200_1:
+      example:
+        allowedFixedNetworkIds:
+        - allowedFixedNetworkIds
+        - allowedFixedNetworkIds
+        allowedMobileNetworkIds:
+          mcc: mcc
+          mncs:
+          - mncs
+          - mncs
+        edgeDiscoveryServiceEndPoint:
+          fqdn: fqdn
+          ipv4Addresses:
+          - 198.51.100.1
+          - 198.51.100.1
+          ipv6Addresses:
+          - 2001:db8:85a3::8a2e:370:7334
+          - 2001:db8:85a3::8a2e:370:7334
+          port: 0
+        lcmServiceEndPoint: null
+        offeredAvailabilityZones:
+        - geographyDetails: geographyDetails
+          geolocation: geolocation
+          zoneId: zoneId
+        - geographyDetails: geographyDetails
+          geolocation: geolocation
+          zoneId: zoneId
+      properties:
+        allowedFixedNetworkIds:
+          $ref: '#/components/schemas/FixedNetworkIds'
+        allowedMobileNetworkIds:
+          $ref: '#/components/schemas/MobileNetworkIds'
+        edgeDiscoveryServiceEndPoint:
+          $ref: '#/components/schemas/ServiceEndpoint'
+        lcmServiceEndPoint:
+          $ref: '#/components/schemas/ServiceEndpoint'
+        offeredAvailabilityZones:
+          items:
+            $ref: '#/components/schemas/ZoneDetails'
+          minItems: 1
+          type: array
+      required:
+      - edgeDiscoveryServiceEndPoint
+      - lcmServiceEndPoint
+      type: object
+    inline_response_200_2:
+      example:
+        FederationContextId: FederationContextId
+      properties:
+        FederationContextId:
+          $ref: '#/components/schemas/FederationContextId'
+      required:
+      - FederationContextId
+      type: object
+    inline_response_200_3:
+      example:
+        federationHealthStatus:
+          federationStatus:
+            alarmState: RAISED
+          numOfAcceptedZones: numOfAcceptedZones
+          numOfActiveAlarms: numOfActiveAlarms
+          numOfApplications: numOfApplications
+      properties:
+        federationHealthStatus:
+          $ref: '#/components/schemas/FederationHealthInfo'
+      required:
+      - federationHealthStatus
+      type: object
+    inline_response_200_4:
+      example:
+        apiRoutingInfo:
+        - apiRoutingInfo
+        - apiRoutingInfo
+        serviceCaps:
+        - QualityOnDemand
+        - QualityOnDemand
+        serviceType: api_federation
+      properties:
+        apiRoutingInfo:
+          $ref: '#/components/schemas/serviceRoutingInfo'
+        serviceCaps:
+          $ref: '#/components/schemas/serviceAPINames'
+        serviceType:
+          $ref: '#/components/schemas/serviceType'
+      required:
+      - ServiceType
+      - apiRoutingInfo
+      - serviceCaps
+      type: object
+    inline_response_200_5:
+      example:
+        appProviderId: appProviderId
+        artefactDescription: artefactDescription
+        artefactDescriptorType: HELM
+        artefactFileFormat: WINZIP
+        artefactFileName: artefactFileName
+        artefactId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        artefactName: artefactName
+        artefactRepoLocation:
+          password: password
+          repoURL: repoURL
+          token: token
+          userName: userName
+        artefactVersionInfo: artefactVersionInfo
+        artefactVirtType: VM_TYPE
+        repoType: PRIVATEREPO
+      properties:
+        appProviderId:
+          $ref: '#/components/schemas/AppProviderId'
+        artefactDescription:
+          description: Brief description of the artefact by the application provider
+          maxLength: 256
+          type: string
+        artefactDescriptorType:
+          description: Type of descriptor present in the artefact.  App provider can
+            either define either a Helm chart or a Terraform script or container spec.
+          enum:
+          - HELM
+          - TERRAFORM
+          - ANSIBLE
+          - SHELL
+          - COMPONENTSPEC
+          type: string
+        artefactFileFormat:
+          description: Artefacts like Helm charts or Terraform scripts may need compressed
+            format.
+          enum:
+          - WINZIP
+          - TAR
+          - TEXT
+          - TARGZ
+          type: string
+        artefactFileName:
+          description: Name of the file.
+          maxLength: 32
+          minLength: 8
+          type: string
+        artefactId:
+          $ref: '#/components/schemas/ArtefactId'
+        artefactName:
+          description: Name of the artefact.
+          type: string
+        artefactRepoLocation:
+          $ref: '#/components/schemas/ObjectRepoLocation'
+        artefactVersionInfo:
+          description: Artefact version information
+          type: string
+        artefactVirtType:
+          enum:
+          - VM_TYPE
+          - CONTAINER_TYPE
+          type: string
+        repoType:
+          description: "Artefact or file repository location. PUBLICREPO is used of\
+            \ public URLs like GitHub, Helm repo, docker registry etc., PRIVATEREPO\
+            \ is used for private repo managed by the application developer, UPLOAD\
+            \ is for the case when artefact/file is uploaded from MEC web portal.\
+            \  OP should pull the image from \u2018repoUrl' immediately after receiving\
+            \ the request and then send back the response. In case the repoURL corresponds\
+            \ to a docker registry, use docker v2 http api to do the pull."
+          enum:
+          - PRIVATEREPO
+          - PUBLICREPO
+          - UPLOAD
+          type: string
+      required:
+      - appProviderId
+      - artefactDescriptorType
+      - artefactId
+      - artefactName
+      - artefactVersionInfo
+      - artefactVirtType
+      type: object
+    inline_response_200_6:
+      example:
+        appProviderId: appProviderId
+        checksum: checksum
+        fileDescription: fileDescription
+        fileId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        fileName: fileName
+        fileRepoLocation:
+          password: password
+          repoURL: repoURL
+          token: token
+          userName: userName
+        fileType: QCOW2
+        fileVersionInfo: fileVersionInfo
+        imgInsSetArch: ISA_X86
+        imgOSType:
+          architecture: x86_64
+          distribution: RHEL
+          license: OS_LICENSE_TYPE_FREE
+          version: OS_VERSION_UBUNTU_2204_LTS
+        repoType: PRIVATEREPO
+      properties:
+        appProviderId:
+          $ref: '#/components/schemas/AppProviderId'
+        checksum:
+          description: MD5 checksum for VM and file-based images, sha256 digest for
+            containers
+          type: string
+        fileDescription:
+          description: Brief description about the image file.
+          maxLength: 128
+          minLength: 8
+          type: string
+        fileId:
+          $ref: '#/components/schemas/FileId'
+        fileName:
+          description: Name of the image file.   App provides specifies this name
+            when image is uploaded on originating OP over NBI.
+          pattern: ^[A-Za-z][A-Za-z0-9_]{7,31}$
+          type: string
+        fileRepoLocation:
+          $ref: '#/components/schemas/ObjectRepoLocation'
+        fileType:
+          $ref: '#/components/schemas/VirtImageType'
+        fileVersionInfo:
+          description: File version information
+          type: string
+        imgInsSetArch:
+          $ref: '#/components/schemas/CPUArchType'
+        imgOSType:
+          $ref: '#/components/schemas/OSType'
+        repoType:
+          description: "Artefact or file repository location. PUBLICREPO is used of\
+            \ public URLs like GitHub, Helm repo, docker registry etc., PRIVATEREPO\
+            \ is used for private repo managed by the application developer, UPLOAD\
+            \ is for the case when artefact/file is uploaded from MEC web portal.\
+            \  OP should pull the image from \u2018repoUrl' immediately after receiving\
+            \ the request and then send back the response. In case the repoURL corresponds\
+            \ to a docker registry, use docker v2 http api to do the pull."
+          enum:
+          - PRIVATEREPO
+          - PUBLICREPO
+          - UPLOAD
+          type: string
+      required:
+      - appProviderId
+      - fileId
+      - fileName
+      - fileType
+      - fileVersionInfo
+      - imgInsSetArch
+      - imgOSType
+      type: object
+    inline_response_200_7:
+      example:
+        appComponentSpecs:
+        - artefactId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          componentName: componentName
+          serviceNameEW: serviceNameEW
+          serviceNameNB: serviceNameNB
+        - artefactId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          componentName: componentName
+          serviceNameEW: serviceNameEW
+          serviceNameNB: serviceNameNB
+        appDeploymentZones:
+        - countryCode: countryCode
+          zoneInfo: zoneInfo
+        - countryCode: countryCode
+          zoneInfo: zoneInfo
+        appId: appId
+        appMetaData:
+          accessToken: accessToken
+          appDescription: appDescription
+          appName: appName
+          category: IOT
+          mobilitySupport: false
+          version: version
+        appProviderId: appProviderId
+        appQoSProfile:
+          appProvisioning: true
+          bandwidthRequired: 1
+          latencyConstraints: NONE
+          multiUserClients: APP_TYPE_SINGLE_USER
+          noOfUsersPerAppInst: 6
+      properties:
+        appComponentSpecs:
+          $ref: '#/components/schemas/AppComponentSpecs'
+        appDeploymentZones:
+          description: Details about partner OP zones where the application should
+            be made available;  This field when specified will instruct the OP to
+            restrict application instantiation only on the listed zones.
+          items:
+            $ref: '#/components/schemas/inline_response_200_7_appDeploymentZones'
+          minItems: 1
+          type: array
+        appId:
+          $ref: '#/components/schemas/AppIdentifier'
+        appMetaData:
+          $ref: '#/components/schemas/AppMetaData'
+        appProviderId:
+          $ref: '#/components/schemas/AppProviderId'
+        appQoSProfile:
+          $ref: '#/components/schemas/AppQoSProfile'
+      required:
+      - appComponentSpecs
+      - appDeploymentZones
+      - appId
+      - appMetaData
+      - appProviderId
+      - appQoSProfile
+      type: object
+    inline_response_200_7_appDeploymentZones:
+      example:
+        countryCode: countryCode
+        zoneInfo: zoneInfo
+      properties:
+        countryCode:
+          $ref: '#/components/schemas/CountryCode'
+        zoneInfo:
+          $ref: '#/components/schemas/ZoneIdentifier'
+      required:
+      - countryCode
+      - zoneInfo
+      type: object
+    inline_response_200_8:
+      example:
+        accesspointInfo:
+        - accessPoints:
+            fqdn: fqdn
+            ipv4Addresses:
+            - 198.51.100.1
+            - 198.51.100.1
+            ipv6Addresses:
+            - 2001:db8:85a3::8a2e:370:7334
+            - 2001:db8:85a3::8a2e:370:7334
+            port: 0
+          interfaceId: interfaceId
+        - accessPoints:
+            fqdn: fqdn
+            ipv4Addresses:
+            - 198.51.100.1
+            - 198.51.100.1
+            ipv6Addresses:
+            - 2001:db8:85a3::8a2e:370:7334
+            - 2001:db8:85a3::8a2e:370:7334
+            port: 0
+          interfaceId: interfaceId
+        appInstanceState: PENDING
+      minProperties: 1
+      properties:
+        accesspointInfo:
+          description: Information about the IP and Port exposed by the OP. Application
+            clients shall use these access points to reach this application instance
+          items:
+            $ref: '#/components/schemas/inline_response_200_8_accesspointInfo'
+          minItems: 1
+          type: array
+        appInstanceState:
+          $ref: '#/components/schemas/InstanceState'
+      type: object
+    inline_response_200_8_accesspointInfo:
+      example:
+        accessPoints:
+          fqdn: fqdn
+          ipv4Addresses:
+          - 198.51.100.1
+          - 198.51.100.1
+          ipv6Addresses:
+          - 2001:db8:85a3::8a2e:370:7334
+          - 2001:db8:85a3::8a2e:370:7334
+          port: 0
+        interfaceId: interfaceId
+      properties:
+        accessPoints:
+          $ref: '#/components/schemas/ServiceEndpoint'
+        interfaceId:
+          description: This is the interface identifier that app provider defines
+            when application is onboarded.
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_]{6,30}[A-Za-z0-9]$
+          type: string
+      required:
+      - accessPoints
+      - interfaceId
+      type: object
+    inline_response_200_9:
+      example:
+        appInstanceInfo:
+        - appInstIdentifier: appInstIdentifier
+          appInstanceState: PENDING
+        - appInstIdentifier: appInstIdentifier
+          appInstanceState: PENDING
+        zoneId: zoneId
+      properties:
+        appInstanceInfo:
+          items:
+            $ref: '#/components/schemas/federationContextIdapplicationlcmappappIdappProviderappProviderId_appInstanceInfo'
+          minItems: 1
+          type: array
+        zoneId:
+          $ref: '#/components/schemas/ZoneIdentifier'
+      required:
+      - appInstanceInfo
+      - zoneId
+      type: object
+    inline_response_202:
+      example:
+        appInstIdentifier: appInstIdentifier
+        zoneId: zoneId
+      properties:
+        appInstIdentifier:
+          $ref: '#/components/schemas/InstanceIdentifier'
+        zoneId:
+          $ref: '#/components/schemas/ZoneIdentifier'
+      required:
+      - appInstIdentifier
+      - zoneId
+      type: object
+    serviceAPINameVal:
+      description: Name of the Service API
+      enum:
+      - QualityOnDemand
+      - DeviceLocation
+      - DeviceStatus
+      - SimSwap
+      - NumberVerification
+      - DeviceIdentifier
+      type: string
+    serviceAPINames:
+      description: List of Service API capability names an OP supports and offers
+        to other OPs "quality_on_demand", "device_location" etc.
+      items:
+        enum:
+        - QualityOnDemand
+        - DeviceLocation
+        - DeviceStatus
+        - SimSwap
+        - NumberVerification
+        - DeviceIdentifier
+        type: string
+      minItems: 1
+      type: array
+    serviceRoutingInfo:
+      description: List of public IP addresses MNO manages for UEs to connect with
+        public data networks
+      items:
+        pattern: ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])(\/([0-9]|[1-2][0-9]|3[0-2]))?$
+        type: string
+      minItems: 1
+      type: array
+    serviceType:
+      description: An identifier to refer to partner OP capabilities for application
+        providers.
+      enum:
+      - api_federation
+      type: string
+  securitySchemes:
+    oAuth2ClientCredentials:
+      flows:
+        clientCredentials:
+          scopes:
+            fed-mgmt: Access to the federation APIs
+          tokenUrl: http://keycloak:8080/realms/federation/protocol/openid-connect/token
+      type: oauth2
+      x-scopeValidateFunc: api.authorization.validate_scope_oAuth2ClientCredentials
+      x-tokenInfoFunc: api.authorization.check_oAuth2ClientCredentials
+externalDocs:
+  description: GSMA, E/WBI APIs v1.3.1
+  url: http://www.xxxx.com
+info:
+  description: "# Introduction\n---\nRESTful APIs that allow an OP to share the edge\
+    \ cloud resources and capabilities securely to other partner OPs over E/WBI.\n\
+    \n---\n# API Scope\n\n---\nAPIs defined in this version of the implementation\
+    \ can be categorized into the following areas:\n* __FederationManagement__ - Create\
+    \ and manage directed federation relationship with a partner OP\n* __AvailabilityZoneInfoSynchronization__\
+    \ - Management of resources of partner OP zones and status updates\n* __ArtefactManagement__\
+    \ - Upload, remove, retrieve and update application descriptors, charts and packages\
+    \ over E/WBI towards a partner OP\n* __ApplicationOnboardingManagement__ - Register,\
+    \ retrieve, update and remove applications over E/WBI towards a partner OP\n*\
+    \ __ApplicationDeploymentManagement__ - Create, update, retrieve and terminate\
+    \ application instances over E/WBI towards a partner OP\n\n---\n# Definitions\n\
+    ---\nThis section provides definitions of terminologies commonly referred to throughout\
+    \ the API descriptions.\n\n* __Accepted Zones__ - List of partner OP zones, which\
+    \ the originating OP has confirmed to use for its edge applications.\n* __Application\
+    \ Provider__ - An application developer, onboarding his/her edge application on\
+    \ a partner operator platform (MEC).\n* __Artefact__ - Descriptor, charts or any\
+    \ other package associated with the application.\n* __Availability Zone__ - Zones\
+    \ that partner OP can offer to share with originating OP.\n* __Device__ - Refers\
+    \ to user equipment like mobile phone, tablet, IOT kit, AR/VR device etc. In context\
+    \ of MEC users use these devices to access edge applications.\n* __Directed Federation__\
+    \ - A Federation between two OP instances A and B, in which edge compute resources\
+    \ are shared by B to A, but not from A to B.\n* __Edge Application__ - Application\
+    \ designed to run on MEC edge cloud.\n* __E/WBI__ - East west bound interface.\n\
+    * __Federation__ - Relationship among member OPs who agrees to offer services\
+    \ and capabilities to the application providers and end users of member OPs.\n\
+    * __FederationContextId__ - Partner OP defined string identifier representing\
+    \ a certain federation relationship.\n* __Federation Identifier__ - Identify an\
+    \ operator platform in federation context.\n* __Flavour__ - A group of compute,\
+    \ network and storage resources that can be requested or granted as a single unit.\n\
+    * __FlavourIdentifier__ - An OP defined string identifier representing a set of\
+    \ compute, storage and networking resources.\n* __Home OP__ - Used in federation\
+    \ context to identify the OP with which the application developers or user clients\
+    \ are registered.\n* __Instance__ - Application process running on an edge.\n\
+    * __LCM Service__ - Partner OP service responsible for life cycle management of\
+    \ edge applications. LCM service is defined as HTTP based API endpoint identified\
+    \ by a well-defined FQDN or IP.\n* __Offered Zones__ - Zones that partner OP offer\
+    \ to share to the Originating OP based on the prior agreement and local configuration.\n\
+    * __Onboarding__ - Submitting an application to MEC platform.\n* __OP__ - Operator\
+    \ platform.\n* __OperatorIdentifier__ - String identifier representing the owner\
+    \ of MEC platform. Owner could be an enterprise, a TSP or some other organization.\n\
+    * __Originating OP__ - The OP when initiating the federation creation request\
+    \ towards the partner OP is defined as the Originating OP.\n* __Partner OP__ -\
+    \ Operator Platform which offers its Edge Cloud capabilities to the other Operator\
+    \ Platforms via E/WBI.\n* __Resource__ - Compute, networking and storage resources.\n\
+    * __ZoneIdentifier__ - An OP defined string identifier representing a certain\
+    \ geographical or logical area where edge resources and services are provided.\n\
+    * __Zone Confirmation__ - Procedure via which originating OP acknowledges partner\
+    \ OP about the partner zones it wishes to use.\n* __User Clients__ - Lightweight\
+    \ client applications used to access edge applications. Application users run\
+    \  these clients on their devices (UE, IOT device, AR/VR device etc).\n\n---\n\
+    # API Operations\n---\n\n__FederationManagement__\n* __CreateFederation__ - Creates\
+    \ a directed federation relationship with a partner OP.\n* __GetFederationDetails__\
+    \ - Retrieves details about the federation relationship with the partner OP. The\
+    \ response shall provide info about the zones offered by the partner, partner\
+    \ OP network codes, information about edge discovery and LCM service etc.\n* __DeleteFederationDetails__\
+    \ - Remove existing federation with the partner OP.\n* __NotifyFederationUpdates__\
+    \ - Call back notification used by partner OP to update originating OP about any\
+    \ change in existing federation relationship.\n* __UpdateFederation__ - API used\
+    \ by the Originating OP towards the partner OP, to update the parameters associated\
+    \ to the existing federation.\n* __QueryFederationContext__ - The Originating\
+    \ OP retrieves federationContextId from the partner OP.\n\n__AvailabilityZoneInfoSynchronization__\n\
+    * __ZoneSubscribe__ - Informs partner OP that originating OP is willing to access\
+    \ the specified zones and partner OP shall reserve compute and network resources\
+    \ for these zones.\n* __ZoneUnsubscribe__ - Informs partner OP that originating\
+    \ OP will no longer access the specified partner OP zone.\n* __GetZoneData__ -\
+    \ Retrieves details about the computation and network resources that partner OP\
+    \ has reserved for an partner OP zone.\n* __Notify Zone Information__ - Call back\
+    \ notification used by partner OP to update originating OP about changes in the\
+    \ resources reserved on a partner zone.\n\n__ArtefactManagement__\n* __UploadArtefact__\
+    \ - Uploads application artefact on partner operator platform.\n* __RemoveArtefact__\
+    \ - Removes an artefact from partner operator platform.\n* __GetArtefact__ - Retrieves\
+    \ details about an artefact from partner operator platform.\n\n__ApplicationOnboardingManagement__\n\
+    * __OnboardApplication__ - Submits an application details to a partner OP. Based\
+    \ on the details provided,  partner OP shall do bookkeeping, resource validation\
+    \ and other pre-deployment operations.\n* __UpdateApplication__ - Updates partner\
+    \ OP about changes in application compute resource requirements, QOS Profile,\
+    \ associated descriptor or change in associated components.\n* __DeboardApplication__\
+    \ - Removes an application from partner OP.\n* __ViewApplication__ - Retrieves\
+    \ application details from partner OP.\n* __OnboardExistingAppNewZones__ - Make\
+    \ an application available on new additional zones.\n* __LockUnlockApplicationZone__\
+    \ - Forbid or permit instantiation of application on a zone.\n\n__Application\
+    \ Instance Lifecycle Management__\n* __InstallApp__ - Instantiates an application\
+    \ on a partner OP zone.\n* __GetAppInstanceDetails__ - Retrieves an application\
+    \ instance details from partner OP.\n* __RemoveApp__ - Terminate an application\
+    \ instance on a partner OP zone.\n* __GetAllAppInstances__ - Retrieves details\
+    \ about all instances of the application running on partner OP zones.\n\n\n\xA9\
+    \ 2023 GSM Association.\nAll rights reserved.\n"
+  title: Federation Management Service
+  version: 1.2.0
+openapi: 3.0.3
+paths:
+  /fed-context-id:
+    get:
+      operationId: get_federation_context_id
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_200_2'
+          description: Federation context identifier retrieval request accepted
+          headers:
+            Accept-Encoding:
+              description: Accept-Encoding, described in IETF RFC 7694
+              explode: false
+              schema:
+                type: string
+              style: simple
+            Content-Encoding:
+              description: Content-Encoding, described in IETF RFC 7231
+              explode: false
+              schema:
+                type: string
+              style: simple
+            Location:
+              description: 'Contains the URI of the existing resource, according to
+                the structure: {apiRoot}/operatorplatform/federation/v1/partner/{federationContextId}'
+              explode: false
+              required: true
+              schema:
+                type: string
+              style: simple
+        '400':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Bad request
+        '401':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unauthorized
+        '404':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Not Found
+        '409':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Conflict
+        '422':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unprocessable Entity
+        '500':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Internal Server Error
+        '503':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Service Unavailable
+        '520':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Web Server Returned an Unknown Error
+        default:
+          description: Generic Error
+      summary: Retrieves the existing federationContextId with partner operator platform.
+      tags:
+      - FederationManagement
+      x-openapi-router-controller: api.federation_management
+  /partner:
+    post:
+      callbacks:
+        onPartnerStatusEvent:
+          '{$request.body#/partnerStatusLink }':
+            post:
+              requestBody:
+                content:
+                  application/json:
+                    schema:
+                      properties:
+                        addFixedNetworkIds:
+                          $ref: '#/components/schemas/FixedNetworkIds'
+                        addMobileNetworkIds:
+                          $ref: '#/components/schemas/MobileNetworkIds'
+                        addServiceAPIs:
+                          $ref: '#/components/schemas/serviceAPINames'
+                        addZones:
+                          description: List of zones, which the operator platform
+                            wishes to make available to developers/ISVs of requesting
+                            operator platform.
+                          items:
+                            $ref: '#/components/schemas/ZoneDetails'
+                          minItems: 1
+                          type: array
+                        edgeDiscoverySvcEndPoint:
+                          $ref: '#/components/schemas/ServiceEndpoint'
+                        federationContextId:
+                          $ref: '#/components/schemas/FederationIdentifier'
+                        federationStatus:
+                          $ref: '#/components/schemas/Status'
+                        lcmSvcEndPoint:
+                          $ref: '#/components/schemas/ServiceEndpoint'
+                        modificationDate:
+                          description: Date and time of the federation modification
+                            by the originating partner OP
+                          format: date-time
+                          type: string
+                        objectType:
+                          enum:
+                          - FEDERATION
+                          - ZONES
+                          - EDGE_DISCOVERY_SERVICE
+                          - LCM_SERVICE
+                          - MOBILE_NETWORK_CODES
+                          - FIXED_NETWORK_CODES
+                          - SERVICE_APIS
+                          type: string
+                        operationType:
+                          enum:
+                          - STATUS
+                          - UPDATE
+                          - ADD
+                          - REMOVE
+                          type: string
+                        removeFixedNetworkIds:
+                          $ref: '#/components/schemas/FixedNetworkIds'
+                        removeMobileNetworkIds:
+                          $ref: '#/components/schemas/MobileNetworkIds'
+                        removeServiceAPIs:
+                          $ref: '#/components/schemas/serviceAPINames'
+                        removeZones:
+                          description: List of zones, which the operator platform
+                            no longer wishes to share.
+                          items:
+                            $ref: '#/components/schemas/ZoneIdentifier'
+                          minItems: 1
+                          type: array
+                        zoneStatus:
+                          items:
+                            properties:
+                              status:
+                                $ref: '#/components/schemas/Status'
+                              zoneId:
+                                $ref: '#/components/schemas/ZoneIdentifier'
+                            required:
+                            - status
+                            - zoneId
+                            type: object
+                          minItems: 1
+                          type: array
+                      required:
+                      - federationContextId
+                      - modificationDate
+                      - objectType
+                      - operationType
+                      type: object
+                description: 'OP uses this callback api to notify partner OP about
+                  change in federation status, federation metadata or offered zone
+                  details. Allowed combinations of objectType and operationType are
+
+                  - FEDERATION - STATUS: Status specified by parameter ''federationStatus''.
+
+                  - ZONES - STATUS: Status specified by parameter ''zoneStatus''.
+
+                  - ZONES - ADD: Use parameter ''addZones'' to define add new zones
+
+                  - ZONES - REMOVE: Use parameter ''removeZones'' to define remove
+                  zones.
+
+                  - EDGE_DISCOVERY_SERVICE - UPDATE: Use parameter ''edgeDiscoverySvcEndPoint''
+                  to specify new endpoints
+
+                  - LCM_SERVICE - UPDATE: Use parameter ''lcmSvcEndPoint'' to specify
+                  new endpoints
+
+                  - MOBILE_NETWORK_CODES - ADD: Use parameter ''addMobileNetworkIds''
+                  to define new mobile network codes.
+
+                  - MOBILE_NETWORK_CODES - REMOVE: Use parameter ''removeMobileNetworkIds''
+                  to remove mobile network codes.
+
+                  - FIXED_NETWORK_CODES - ADD: Use parameter ''addFixedNetworkIds''
+                  to define new fixed network codes.
+
+                  - FIXED_NETWORK_CODES - REMOVE: Use parameter ''removeFixedNetworkIds''
+                  to remove fixed network codes.
+
+                  - SERVICE_APIS - ADD/REMOVE: Parameter Usage ''addServiceAPIs /
+                  removeServiceAPIs'' to add or remove Service APIs support.
+
+                  '
+              responses:
+                '204':
+                  description: Expected response to a successful call back processing
+                '400':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Bad request
+                '401':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Unauthorized
+                '404':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Not Found
+                '409':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Conflict
+                '422':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Unprocessable Entity
+                '500':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Internal Server Error
+                '503':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Service Unavailable
+                '520':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Web Server Returned an Unknown Error
+                default:
+                  description: Generic Error
+      operationId: create_federation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FederationRequestData'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FederationResponseData'
+          description: Federation meta-info request accepted
+          headers:
+            Accept-Encoding:
+              description: Accept-Encoding, described in IETF RFC 7694
+              explode: false
+              schema:
+                type: string
+              style: simple
+            Content-Encoding:
+              description: Content-Encoding, described in IETF RFC 7231
+              explode: false
+              schema:
+                type: string
+              style: simple
+            Location:
+              description: 'Contains the URI of the newly created resource, according
+                to the structure: {apiRoot}/operatorplatform/federation/v1/partner/{federationContextId}'
+              explode: false
+              required: true
+              schema:
+                type: string
+              style: simple
+        '400':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Bad request
+        '401':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unauthorized
+        '404':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Not Found
+        '409':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Conflict
+        '422':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unprocessable Entity
+        '500':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Internal Server Error
+        '503':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Service Unavailable
+        '520':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Web Server Returned an Unknown Error
+        default:
+          description: Generic Error
+      summary: Creates one direction federation with partner operator platform.
+      tags:
+      - FederationManagement
+      x-openapi-router-controller: api.federation_management
+  /{federationContextId}/application/lcm:
+    post:
+      callbacks:
+        onInstanceStatusEvent:
+          '{$request.body#/appInstCallbackLink}':
+            post:
+              requestBody:
+                content:
+                  application/json:
+                    schema:
+                      properties:
+                        appId:
+                          $ref: '#/components/schemas/AppIdentifier'
+                        appInstanceId:
+                          $ref: '#/components/schemas/InstanceIdentifier'
+                        appInstanceInfo:
+                          minProperties: 1
+                          properties:
+                            accesspointInfo:
+                              description: Information about the IP and Port exposed
+                                by the OP. Application clients shall use these access
+                                points to reach this application instance
+                              items:
+                                properties:
+                                  accessPoints:
+                                    $ref: '#/components/schemas/ServiceEndpoint'
+                                  interfaceId:
+                                    description: This is the interface Identifier
+                                      that app provider defines when application is
+                                      onboarded.
+                                    pattern: ^[A-Za-z0-9][A-Za-z0-9_]{6,30}[A-Za-z0-9]$
+                                    type: string
+                                required:
+                                - accessPoints
+                                - interfaceId
+                                type: object
+                              minItems: 1
+                              type: array
+                            appInstanceState:
+                              description: Running status of the application instance.
+                              enum:
+                              - PENDING
+                              - READY
+                              - FAILED
+                              - TERMINATING
+                              type: string
+                            message:
+                              description: Event information or failure message.
+                              type: string
+                          type: object
+                        federationContextId:
+                          $ref: '#/components/schemas/FederationIdentifier'
+                        modificationDate:
+                          description: Date and time of the instance state modification
+                            by partner OP.
+                          format: date-time
+                          type: string
+                        zoneId:
+                          $ref: '#/components/schemas/ZoneIdentifier'
+                      required:
+                      - appId
+                      - appInstanceId
+                      - appInstanceInfo
+                      - federationContextId
+                      - zoneId
+                      type: object
+                description: Notification payload.
+              responses:
+                '204':
+                  description: Application instance state notification acknowledged
+                '400':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Bad request
+                '401':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Unauthorized
+                '404':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Not Found
+                '409':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Conflict
+                '422':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Unprocessable Entity
+                '500':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Internal Server Error
+                '503':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Service Unavailable
+                '520':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Web Server Returned an Unknown Error
+                default:
+                  description: Generic Error
+      operationId: install_app
+      parameters:
+      - explode: false
+        in: path
+        name: federationContextId
+        required: true
+        schema:
+          $ref: '#/components/schemas/FederationContextId'
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/application_lcm_body'
+        description: Details about application and zones where application instance
+          should be created. It also definea call back URI which the partner OP shall
+          use update home OP about a change in instance status.
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_202'
+          description: Application instance creation request accepted.
+        '400':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Bad request
+        '401':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unauthorized
+        '404':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Not Found
+        '409':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Conflict
+        '422':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unprocessable Entity
+        '500':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Internal Server Error
+        '503':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Service Unavailable
+        '520':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Web Server Returned an Unknown Error
+        default:
+          description: Generic Error
+      summary: Instantiates an application on a partner OP zone.
+      tags:
+      - ApplicationDeploymentManagement
+      x-openapi-router-controller: api.application_deployment_management
+  /{federationContextId}/application/lcm/app/{appId}/appProvider/{appProviderId}:
+    get:
+      operationId: get_all_app_instances
+      parameters:
+      - explode: false
+        in: path
+        name: federationContextId
+        required: true
+        schema:
+          $ref: '#/components/schemas/FederationContextId'
+        style: simple
+      - explode: false
+        in: path
+        name: appId
+        required: true
+        schema:
+          $ref: '#/components/schemas/AppIdentifier'
+        style: simple
+      - explode: false
+        in: path
+        name: appProviderId
+        required: true
+        schema:
+          $ref: '#/components/schemas/AppProviderId'
+        style: simple
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/inline_response_200_9'
+                minItems: 1
+                type: array
+                x-content-type: application/json
+          description: Application Instance details
+        '400':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Bad request
+        '401':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unauthorized
+        '404':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Not Found
+        '409':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Conflict
+        '422':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unprocessable Entity
+        '500':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Internal Server Error
+        '503':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Service Unavailable
+        '520':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Web Server Returned an Unknown Error
+        default:
+          description: Generic Error
+      summary: Retrieves all application instance of partner OP
+      tags:
+      - ApplicationDeploymentManagement
+      x-openapi-router-controller: api.application_deployment_management
+  /{federationContextId}/application/lcm/app/{appId}/instance/{appInstanceId}/zone/{zoneId}:
+    delete:
+      operationId: remove_app
+      parameters:
+      - explode: false
+        in: path
+        name: federationContextId
+        required: true
+        schema:
+          $ref: '#/components/schemas/FederationContextId'
+        style: simple
+      - explode: false
+        in: path
+        name: appId
+        required: true
+        schema:
+          $ref: '#/components/schemas/AppIdentifier'
+        style: simple
+      - explode: false
+        in: path
+        name: appInstanceId
+        required: true
+        schema:
+          $ref: '#/components/schemas/InstanceIdentifier'
+        style: simple
+      - explode: false
+        in: path
+        name: zoneId
+        required: true
+        schema:
+          $ref: '#/components/schemas/ZoneIdentifier'
+        style: simple
+      responses:
+        '200':
+          description: Application instance termination request accepted
+        '400':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Bad request
+        '401':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unauthorized
+        '404':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Not Found
+        '409':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Conflict
+        '422':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unprocessable Entity
+        '500':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Internal Server Error
+        '503':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Service Unavailable
+        '520':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Web Server Returned an Unknown Error
+        default:
+          description: Generic Error
+      summary: Terminate an application instance on a partner OP zone.
+      tags:
+      - ApplicationDeploymentManagement
+      x-openapi-router-controller: api.application_deployment_management
+    get:
+      operationId: get_app_instance_details
+      parameters:
+      - explode: false
+        in: path
+        name: federationContextId
+        required: true
+        schema:
+          $ref: '#/components/schemas/FederationContextId'
+        style: simple
+      - explode: false
+        in: path
+        name: appId
+        required: true
+        schema:
+          $ref: '#/components/schemas/AppIdentifier'
+        style: simple
+      - explode: false
+        in: path
+        name: appInstanceId
+        required: true
+        schema:
+          $ref: '#/components/schemas/InstanceIdentifier'
+        style: simple
+      - explode: false
+        in: path
+        name: zoneId
+        required: true
+        schema:
+          $ref: '#/components/schemas/ZoneIdentifier'
+        style: simple
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_200_8'
+          description: Application instance details
+        '400':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Bad request
+        '401':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unauthorized
+        '404':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Not Found
+        '409':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Conflict
+        '422':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unprocessable Entity
+        '500':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Internal Server Error
+        '503':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Service Unavailable
+        '520':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Web Server Returned an Unknown Error
+        default:
+          description: Generic Error
+      summary: Retrieves an application instance details from partner OP.
+      tags:
+      - ApplicationDeploymentManagement
+      x-openapi-router-controller: api.application_deployment_management
+  /{federationContextId}/application/onboarding:
+    post:
+      callbacks:
+        onApplicationOnboardStatusEvent:
+          '{$request.body#/appStatusCallbackLink}':
+            post:
+              requestBody:
+                content:
+                  application/json:
+                    schema:
+                      properties:
+                        appId:
+                          $ref: '#/components/schemas/AppIdentifier'
+                        federationContextId:
+                          $ref: '#/components/schemas/FederationIdentifier'
+                        statusInfo:
+                          items:
+                            properties:
+                              onboardStatusInfo:
+                                description: Defines change in application status.
+                                  This change could be related to application itself
+                                  or an application instance status
+                                enum:
+                                - PENDING
+                                - ONBOARDED
+                                - DEBOARDING
+                                - REMOVED
+                                - FAILED
+                                type: string
+                              zoneId:
+                                $ref: '#/components/schemas/ZoneIdentifier'
+                            required:
+                            - onboardStatusInfo
+                            - zoneId
+                            type: object
+                          minItems: 1
+                          type: array
+                      required:
+                      - appId
+                      - federationContextId
+                      - statusInfo
+                      type: object
+                description: Notification payload.
+              responses:
+                '204':
+                  description: Application status updated
+                '400':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Bad request
+                '401':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Unauthorized
+                '404':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Not Found
+                '409':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Conflict
+                '422':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Unprocessable Entity
+                '500':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Internal Server Error
+                '503':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Service Unavailable
+                '520':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Web Server Returned an Unknown Error
+                default:
+                  description: Generic Error
+      operationId: onboard_application
+      parameters:
+      - explode: false
+        in: path
+        name: federationContextId
+        required: true
+        schema:
+          $ref: '#/components/schemas/FederationContextId'
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/application_onboarding_body'
+        description: Details about application compute resource requirements, associated
+          artefacts, QoS profile and regions where application shall be made available
+          etc.
+        required: true
+      responses:
+        '202':
+          description: Application onboarded request accepted
+        '400':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Bad request
+        '401':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unauthorized
+        '404':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Not Found
+        '409':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Conflict
+        '422':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unprocessable Entity
+        '500':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Internal Server Error
+        '503':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Service Unavailable
+        '520':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Web Server Returned an Unknown Error
+        default:
+          description: Generic Error
+      summary: Submits an application details to a partner OP. Based on the details
+        provided,  partner OP shall do bookkeeping, resource validation and other
+        pre-deployment operations.
+      tags:
+      - ApplicationOnboardingManagement
+      x-openapi-router-controller: api.application_onboarding_management
+  /{federationContextId}/application/onboarding/app/{appId}:
+    delete:
+      operationId: delete_app
+      parameters:
+      - explode: false
+        in: path
+        name: federationContextId
+        required: true
+        schema:
+          $ref: '#/components/schemas/FederationContextId'
+        style: simple
+      - explode: false
+        in: path
+        name: appId
+        required: true
+        schema:
+          $ref: '#/components/schemas/AppIdentifier'
+        style: simple
+      responses:
+        '200':
+          description: App deletion successful
+        '400':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Bad request
+        '401':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unauthorized
+        '404':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Not Found
+        '409':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Conflict
+        '422':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unprocessable Entity
+        '500':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Internal Server Error
+        '503':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Service Unavailable
+        '520':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Web Server Returned an Unknown Error
+        default:
+          description: Generic Error
+      summary: Deboards the application from any zones, if any, and deletes the App.
+      tags:
+      - ApplicationOnboardingManagement
+      x-openapi-router-controller: api.application_onboarding_management
+    get:
+      operationId: view_application
+      parameters:
+      - explode: false
+        in: path
+        name: federationContextId
+        required: true
+        schema:
+          $ref: '#/components/schemas/FederationContextId'
+        style: simple
+      - explode: false
+        in: path
+        name: appId
+        required: true
+        schema:
+          $ref: '#/components/schemas/AppIdentifier'
+        style: simple
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_200_7'
+          description: Application details
+        '400':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Bad request
+        '401':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unauthorized
+        '404':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Not Found
+        '409':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Conflict
+        '422':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unprocessable Entity
+        '500':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Internal Server Error
+        '503':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Service Unavailable
+        '520':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Web Server Returned an Unknown Error
+        default:
+          description: Generic Error
+      summary: Retrieves application details from partner OP
+      tags:
+      - ApplicationOnboardingManagement
+      x-openapi-router-controller: api.application_onboarding_management
+    patch:
+      operationId: update_application
+      parameters:
+      - explode: false
+        in: path
+        name: federationContextId
+        required: true
+        schema:
+          $ref: '#/components/schemas/FederationContextId'
+        style: simple
+      - explode: false
+        in: path
+        name: appId
+        required: true
+        schema:
+          $ref: '#/components/schemas/AppIdentifier'
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app_appId_body'
+        description: Details about application compute resource requirements, associated
+          artefact and QOS profile that needs to be updated.
+        required: true
+      responses:
+        '202':
+          description: Application update request accepted
+        '400':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Bad request
+        '401':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unauthorized
+        '404':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Not Found
+        '409':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Conflict
+        '422':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unprocessable Entity
+        '500':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Internal Server Error
+        '503':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Service Unavailable
+        '520':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Web Server Returned an Unknown Error
+        default:
+          description: Generic Error
+      summary: Updates partner OP about changes in application compute resource requirements,
+        QOS Profile, associated descriptor or change in associated components
+      tags:
+      - ApplicationOnboardingManagement
+      x-openapi-router-controller: api.application_onboarding_management
+  /{federationContextId}/artefact:
+    post:
+      operationId: upload_artefact
+      parameters:
+      - explode: false
+        in: path
+        name: federationContextId
+        required: true
+        schema:
+          $ref: '#/components/schemas/FederationContextId'
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/federationContextId_artefact_body'
+        description: An application can consist of multiple components. App providers
+          are allowed to define separate artefacts for each component or they could
+          define a consolidated artefact at application level.
+        required: true
+      responses:
+        '200':
+          description: Artefact uploaded successfully
+        '400':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Bad request
+        '401':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unauthorized
+        '404':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Not Found
+        '409':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Conflict
+        '422':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unprocessable Entity
+        '500':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Internal Server Error
+        '503':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Service Unavailable
+        '520':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Web Server Returned an Unknown Error
+        default:
+          description: Generic Error
+      summary: Uploads application artefact on partner OP. Artefact is a zip file
+        containing scripts and/or packaging files like Terraform or Helm which are
+        required to create an instance of an application.
+      tags:
+      - ArtefactManagement
+      x-openapi-router-controller: api.artefact_management
+  /{federationContextId}/artefact/{artefactId}:
+    delete:
+      operationId: remove_artefact
+      parameters:
+      - explode: false
+        in: path
+        name: federationContextId
+        required: true
+        schema:
+          $ref: '#/components/schemas/FederationContextId'
+        style: simple
+      - explode: false
+        in: path
+        name: artefactId
+        required: true
+        schema:
+          $ref: '#/components/schemas/ArtefactId'
+        style: simple
+      responses:
+        '200':
+          description: Artefact deletion successful
+        '400':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Bad request
+        '401':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unauthorized
+        '404':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Not Found
+        '409':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Conflict
+        '422':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unprocessable Entity
+        '500':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Internal Server Error
+        '503':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Service Unavailable
+        '520':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Web Server Returned an Unknown Error
+        default:
+          description: Generic Error
+      summary: Removes an artefact from partner OP.
+      tags:
+      - ArtefactManagement
+      x-openapi-router-controller: api.artefact_management
+    get:
+      operationId: get_artefact
+      parameters:
+      - explode: false
+        in: path
+        name: federationContextId
+        required: true
+        schema:
+          $ref: '#/components/schemas/FederationContextId'
+        style: simple
+      - explode: false
+        in: path
+        name: artefactId
+        required: true
+        schema:
+          $ref: '#/components/schemas/ArtefactId'
+        style: simple
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_200_5'
+          description: Artefact details
+        '400':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Bad request
+        '401':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unauthorized
+        '404':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Not Found
+        '409':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Conflict
+        '422':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unprocessable Entity
+        '500':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Internal Server Error
+        '503':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Service Unavailable
+        '520':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Web Server Returned an Unknown Error
+        default:
+          description: Generic Error
+      summary: Retrieves details about an artefact.
+      tags:
+      - ArtefactManagement
+      x-openapi-router-controller: api.artefact_management
+  /{federationContextId}/partner:
+    delete:
+      operationId: delete_federation_details
+      parameters:
+      - explode: false
+        in: path
+        name: federationContextId
+        required: true
+        schema:
+          $ref: '#/components/schemas/FederationContextId'
+        style: simple
+      responses:
+        '200':
+          description: Federation removed successfully
+        '400':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Bad request
+        '401':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unauthorized
+        '404':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Not Found
+        '409':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Conflict
+        '422':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unprocessable Entity
+        '500':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Internal Server Error
+        '503':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Service Unavailable
+        '520':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Web Server Returned an Unknown Error
+        default:
+          description: Generic Error
+      summary: Remove existing federation with the partner OP
+      tags:
+      - FederationManagement
+      x-openapi-router-controller: api.federation_management
+    get:
+      operationId: get_federation_details
+      parameters:
+      - explode: false
+        in: path
+        name: federationContextId
+        required: true
+        schema:
+          $ref: '#/components/schemas/FederationContextId'
+        style: simple
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_200_1'
+          description: Federation meta-info request accepted
+        '400':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Bad request
+        '401':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unauthorized
+        '404':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Not Found
+        '409':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Conflict
+        '422':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unprocessable Entity
+        '500':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Internal Server Error
+        '503':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Service Unavailable
+        '520':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Web Server Returned an Unknown Error
+        default:
+          description: Generic Error
+      summary: Retrieves details about the federation context with the partner OP.
+        The response shall provide info about the zones offered by the partner, partner
+        OP network codes, information about edge discovery and LCM service etc.
+      tags:
+      - FederationManagement
+      x-openapi-router-controller: api.federation_management
+    patch:
+      operationId: update_federation
+      parameters:
+      - explode: false
+        in: path
+        name: federationContextId
+        required: true
+        schema:
+          $ref: '#/components/schemas/FederationContextId'
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/federationContextId_partner_body'
+        description: Details about changes origination OP wished to apply
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_200_1'
+          description: Federation meta-info request accepted
+        '400':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Bad request
+        '401':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unauthorized
+        '404':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Not Found
+        '409':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Conflict
+        '422':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unprocessable Entity
+        '500':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Internal Server Error
+        '503':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Service Unavailable
+        '520':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Web Server Returned an Unknown Error
+        default:
+          description: Generic Error
+      summary: API used by the Originating OP towards the partner OP, to update the
+        parameters associated to the existing federation
+      tags:
+      - FederationManagement
+      x-openapi-router-controller: api.federation_management
+  /{federationContextId}/zones:
+    post:
+      callbacks:
+        onZoneResourceUpdateEvent:
+          '{$request.body#/availZoneNotifLink}':
+            post:
+              requestBody:
+                content:
+                  application/json:
+                    schema:
+                      properties:
+                        federationContextId:
+                          $ref: '#/components/schemas/FederationIdentifier'
+                        zoneId:
+                          $ref: '#/components/schemas/ZoneIdentifier'
+                        zoneResUpdInfo:
+                          items:
+                            minProperties: 1
+                            properties:
+                              availableCompResources:
+                                description: Resources exclusively reserved for the
+                                  originator OP.
+                                items:
+                                  $ref: '#/components/schemas/ComputeResourceInfo'
+                                minItems: 1
+                                type: array
+                              availableNetResources:
+                                minProperties: 1
+                                properties:
+                                  dedicatedNIC:
+                                    format: int32
+                                    type: integer
+                                  egressBandWidth:
+                                    description: Max dl throughput that this edge
+                                      can offer. It is defined in Mbps.
+                                    format: int32
+                                    type: integer
+                                  supportDPDK:
+                                    description: If this zone supports DPDK based
+                                      networking
+                                    type: boolean
+                                  supportSriov:
+                                    description: If this zone support SRIOV networks
+                                      or not
+                                    type: boolean
+                                type: object
+                            type: object
+                          type: array
+                      required:
+                      - federationContextId
+                      - zoneId
+                      - zoneResUpdInfo
+                      type: object
+                description: Notification about resource availability.
+              responses:
+                '200':
+                  description: Zone info notification acknowledged
+                '400':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Bad request
+                '401':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Unauthorized
+                '404':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Not Found
+                '409':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Conflict
+                '422':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Unprocessable Entity
+                '500':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Internal Server Error
+                '503':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Service Unavailable
+                '520':
+                  content:
+                    application/problem+json:
+                      schema:
+                        $ref: '#/components/schemas/ProblemDetails'
+                  description: Web Server Returned an Unknown Error
+                default:
+                  description: Generic Error
+      operationId: zone_subscribe
+      parameters:
+      - explode: false
+        in: path
+        name: federationContextId
+        required: true
+        schema:
+          $ref: '#/components/schemas/FederationContextId'
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ZoneRegistrationRequestData'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ZoneRegistrationResponseData'
+          description: Zone registered successfully
+        '400':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Bad request
+        '401':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unauthorized
+        '404':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Not Found
+        '409':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Conflict
+        '422':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unprocessable Entity
+        '500':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Internal Server Error
+        '503':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Service Unavailable
+        '520':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Web Server Returned an Unknown Error
+        default:
+          description: Generic Error
+      summary: Originating OP informs partner OP that it is willing to access the
+        specified zones and partner OP shall reserve compute and network resources
+        for these zones.
+      tags:
+      - AvailabilityZoneInfoSynchronization
+      x-openapi-router-controller: api.availability_zone_info_synchronization
+  /{federationContextId}/zones/{zoneId}:
+    delete:
+      operationId: zone_unsubscribe
+      parameters:
+      - explode: false
+        in: path
+        name: federationContextId
+        required: true
+        schema:
+          $ref: '#/components/schemas/FederationContextId'
+        style: simple
+      - explode: false
+        in: path
+        name: zoneId
+        required: true
+        schema:
+          $ref: '#/components/schemas/ZoneIdentifier'
+        style: simple
+      responses:
+        '200':
+          description: Zone deregistered successfully
+        '400':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Bad request
+        '401':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unauthorized
+        '404':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Not Found
+        '409':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Conflict
+        '422':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unprocessable Entity
+        '500':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Internal Server Error
+        '503':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Service Unavailable
+        '520':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Web Server Returned an Unknown Error
+        default:
+          description: Generic Error
+      summary: Assert usage of a partner OP zone. Originating OP informs partner OP
+        that it will no longer access the specified zone.
+      tags:
+      - AvailabilityZoneInfoSynchronization
+      x-openapi-router-controller: api.availability_zone_info_synchronization
+    get:
+      operationId: get_zone_data
+      parameters:
+      - explode: false
+        in: path
+        name: federationContextId
+        required: true
+        schema:
+          $ref: '#/components/schemas/FederationContextId'
+        style: simple
+      - explode: false
+        in: path
+        name: zoneId
+        required: true
+        schema:
+          $ref: '#/components/schemas/ZoneIdentifier'
+        style: simple
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ZoneRegisteredData'
+          description: Zone metadata
+        '400':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Bad request
+        '401':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unauthorized
+        '404':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Not Found
+        '409':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Conflict
+        '422':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Unprocessable Entity
+        '500':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Internal Server Error
+        '503':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Service Unavailable
+        '520':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+          description: Web Server Returned an Unknown Error
+        default:
+          description: Generic Error
+      summary: Retrieves details about the computation and network resources that
+        partner OP has reserved for this zone.
+      tags:
+      - AvailabilityZoneInfoSynchronization
+      x-openapi-router-controller: api.availability_zone_info_synchronization
+security:
+- oAuth2ClientCredentials:
+  - fed-mgmt
+servers:
+- url: /operatorplatform/federation/v1

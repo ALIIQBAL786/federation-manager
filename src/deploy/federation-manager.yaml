@@ -1,0 +1,76 @@
+---
+kind: Namespace
+apiVersion: v1
+metadata:
+  name: federation-manager
+  labels:
+    name: federation-manager
+---
+kind: Secret
+apiVersion: v1
+metadata:
+  name: federation-manager-config
+  namespace: federation-manager
+data:
+  config.cfg: >-
+    W2tleWNsb2FrXQpjbGllbnQxX2lkID0gb3JpZ2luYXRpbmctb3AtMQpjbGllbnQxX3NlY3JldCA9IGRkN3ZOd0Zxak5wWXdhZ2hsRXdNYncxMGcwa2xXREhiCmNsaWVudDJfaWQgPSBvcmlnaW5hdGluZy1vcC0yCmNsaWVudDJfc2VjcmV0ID0gMm1oem5FUmZXY2xMRHVWb2pZNzdMcDRRZDJyNGU4TXMKc2NvcGUgPSBmZWQtbWdtdApob3N0ID0ga2V5Y2xvYWsKcG9ydCA9IDgwODAKCltzZXJ2ZXJdCmhvc3QgPSAxMjcuMC4wLjEKcG9ydCA9IDg5ODkKcHJlZml4ID0gYXBpCnZlcnNpb24gPSB2MS4wCnByb3RvY29sID0gaHR0cAoKW21vbmdvZGJdCmhvc3QgPSBtb25nb2RiCnBvcnQgPSAyNzAxNwoKW29wX2RhdGFdCnBhcnRuZXJPUEZlZGVyYXRpb25JZCA9IGkyY2F0CnBhcnRuZXJPUENvdW50cnlDb2RlID0gRVMKcGFydG5lck9QTW9iaWxlTmV0d29ya0NvZGVfTUNDID0gMDAxCnBhcnRuZXJPUE1vYmlsZU5ldHdvcmtDb2RlX01OQyA9IDAxCnBhcnRuZXJPUEZpeGVkTmV0d29ya0NvZGUgPSAzNApwbGF0Zm9ybUNhcHMgPSBob21lUm91dGluZwplZGdlRGlzY292ZXJ5U2VydmljZUVuZFBvaW50X3BvcnQgPQplZGdlRGlzY292ZXJ5U2VydmljZUVuZFBvaW50X2ZxZG4gPSBkaXNjb3Zlcnkub3BlcmF0b3IxLmNvbQplZGdlRGlzY292ZXJ5U2VydmljZUVuZFBvaW50X2lwdjRBZGRyZXNzZXMgPQplZGdlRGlzY292ZXJ5U2VydmljZUVuZFBvaW50X2lwdjZBZGRyZXNzZXMgPQpsY21TZXJ2aWNlRW5kUG9pbnRfcG9ydCA9IDg5ODkKbGNtU2VydmljZUVuZFBvaW50X2ZxZG4gPQpsY21TZXJ2aWNlRW5kUG9pbnRfaXB2NEFkZHJlc3NlcyA9IDEyNy4wLjAuMQpsY21TZXJ2aWNlRW5kUG9pbnRfaXB2NkFkZHJlc3NlcyA9CgpbZWRnZV9jbG91ZF9wbGF0Zm9ybV0KaG9zdCA9IDE5Mi4xNjguMTIzLjQ4CnBvcnQgPSAzMDc2OQpjbGllbnRfbmFtZSA9IGkyZWRnZQpmbGF2b3VyX2lkID0gNjdmM2EwYjBlMzE4NGE4NTk1MmUxNzRkCgpbYXJ0ZWZhY3RfbWFuYWdlcl0KaG9zdCA9IDE5Mi4xNjguMTIzLjIzNwpwb3J0ID0gMzA3NjkKZW5hYmxlZCA9IGZhbHNlCmRzdF9yZWdpc3RyeSA9CmRzdF91c2VybmFtZSA9CmRzdF9wYXNzd29yZCA9CmRzdF90b2tlbiA9
+type: Opaque
+---
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  labels:
+    app: federation-manager
+  name: federation-manager
+  namespace: federation-manager
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: federation-manager
+  template:
+    metadata:
+      labels:
+        app: federation-manager
+    spec:
+      containers:
+      - name: federation-manager
+        image: labs.etsi.org:5050/oop/code/federation-manager/federation-manager:latest
+        imagePullPolicy: Always
+        volumeMounts:
+          - name: config
+            readOnly: false
+            mountPath: /usr/app/src/conf/
+        ports:
+        - containerPort: 8989
+          protocol: TCP
+        resources:
+          requests:
+            cpu: "2"
+            memory: "4Gi"
+          limits:
+            cpu: "4"
+            memory: "6Gi"
+      volumes:
+        - name: config
+          secret:
+            secretName: federation-manager-config
+            defaultMode: 420
+---
+kind: Service
+apiVersion: v1
+metadata:
+  labels:
+    app: federation-manager
+  name: federation-manager
+  namespace: federation-manager
+spec:
+  type: NodePort
+  ports:
+  - name: http
+    port: 8989
+    protocol: TCP
+    targetPort: 8989
+    nodePort: 30989
+  selector:
+    app: federation-manager
